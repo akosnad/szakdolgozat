@@ -3,12 +3,11 @@ build-document:
   stage: build
   script:
       - nix --extra-experimental-features 'nix-command flakes' build
-      - mkdir -p /out
-      - cp -rv result/* /out/.
+      - cp -rv result/*.pdf .
   artifacts:
     untracked: false
     when: on_success
     access: all
     paths:
-      - out/*.pdf
+      - "*.pdf"
 
