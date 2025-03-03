@@ -1,5 +1,6 @@
 result
 indent.log
-*.pdf
+src/*.pdf
+./*.pdf
 *.bak
 *.bak*

@@ -1,0 +1,54 @@
+% Ez a fájl felelős azért, hogy a projekt fájljait összefűzze egy kimeneti pdf-fé.
+
+% Ezeket írd át...
+\def\tipus{SZAKDOLGOZAT} % --> ha MSc-s vagy, írd át "DIPLOMAMUNKA"-ra!
+\def\nev{Példa Béla}
+\def\kepzes{Molekuláris Bionika mérnöki BSc}
+\def\cim{Szakdolgozat címe}
+\def\temavezetok{Témavezetők: Dr.\ Nagy Eufrozina, Dr.\ Kis Odoáker \\ Konzulens: Stephen Hawking (töröld ki ezt a sort, ha a témavezetőd és a konzulensed ugyanaz a személy)}
+
+% címlap generálása
+\cimlap
+
+% A kötelező részeket római oldalszámozással tünteti fel a tartalomjegyzékben. Ha nagy betűvel írod a "Roman"-t, akkor nagy római számokkal fog számozni.
+\pagenumbering{roman}
+
+% Kötelező részek
+% Ha nem szeretnéd ezeket a részeket feltüntetni a tartalomjegyzékben, akkor egyszerűen töröld az \addcontentsline kezdetű sorokat.
+\addcontentsline{toc}{chapter}{Témabejelentő}
+
+% Hogy kétoldalas nyomtatás esetéb a témabejelentő közvetlenül a címlap után lehessen
+\ureslap
+
+% A kétoldalas témabejelentő miatt a nyilatkozat oldalszáma 3
+\setcounter{page}{3}
+
+\addcontentsline{toc}{chapter}{Nyilatkozat} 
+\input{contents/1-nyilatkozat}
+\addcontentsline{toc}{chapter}{Kivonat}
+\input{contents/2-kivonat}
+%% Vedd ki a százalék-jelet a következő két sor elől, ha szeretnél köszönetnyilvánítást beleírni a szakdogádba/diplomamunkádba.
+%\addcontentsline{toc}{chapter}{Köszönetnyilvánítás}
+%\input{contents/3-koszonet}
+
+% Tartalomjegyzék legenerálása
+\tableofcontents
+\clearpage
+
+% Az innentől következő részek arab számozással kerülnek feltüntetésre a tartalomjegyzékben
+\pagenumbering{arabic}
+
+% Tartalmi részek - módosítsd nyugodtan
+\input{contents/4-bevezetes}
+\input{contents/5-elozmenyek}
+\input{contents/6-tervezes}
+\input{contents/7-eredmenyek}
+\input{contents/8-osszefoglalas}
+
+% Hivatkozásjegyzék/bibliográfia
+\printbibliography
+\addcontentsline{toc}{chapter}{Felhasznált irodalom}
+
+% Mellékletek - ha nincs mellékleted, töröld az alábbi részt
+\appendix
+\input{contents/melleklet}

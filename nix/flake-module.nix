@@ -21,7 +21,9 @@ in
               latexindent lipsum hyperref anysize natbib fancyhdr
               multirow xcolor soul parskip etoolbox mathtools amsmath
               amstex dirtytalk float enumitem svg polyglossia babel-hungarian babel
-              latex-uni8 graphics geometry biber biblatex;
+              latex-uni8 graphics geometry biber biblatex tocloft titlesec adjustbox
+              bookmark url csquotes listings listings-ext sourcecodepro silence
+              biblatex-ieee ly1 metafont;
           });
         };
         document.font = mkOption {
@@ -39,8 +41,17 @@ in
           buildInputs = [ pkgs.coreutils config.document.texlive config.document.font ];
           phases = [ "unpackPhase" "buildPhase" "installPhase" ];
           buildPhase = ''
+            set -o errexit
             mkdir -p ./build
+
             TEMP="$(mktemp -d)"
+            cleanup () {
+              if [ -d "$TEMP" ]; then
+                rm -rf "$TEMP"
+              fi
+            }
+            trap cleanup EXIT
+
             build () {
               env TEXMFHOME="$TEMP/.cache" \
                 TEXMFVAR="$TEMP/.cache/texf-var" \
