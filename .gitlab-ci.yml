@@ -1,0 +1,12 @@
+build-document:
+  image: nixos/nix
+  stage: build
+  script:
+      - nix --extra-experimental-features 'nix-command flakes' build
+  artifacts:
+    untracked: false
+    when: on_success
+    access: all
+    paths:
+      - result/*
+
