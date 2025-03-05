@@ -1,4 +1,4 @@
-{ lib, flake-parts-lib, ... }:
+self: { lib, flake-parts-lib, ... }:
 let
   inherit (flake-parts-lib) mkPerSystemOption;
   inherit (lib) types mkOption;
@@ -42,7 +42,7 @@ in
           mainFile = config.document.mainFile;
           buildCommand = lib.getExe (pkgs.writeShellScriptBin "build-document" ''
             BUILDDATE="$(TZ='Europe/Budapest' LC_TIME='hu_HU.UTF-8' date +'%Y. %b. %d. %T')"
-            BUILDCOMMIT="$(git rev-parse --short HEAD || echo '${ if (self' ? rev) then self'.rev else "<ismeretlen>"}')"
+            BUILDCOMMIT="$(git rev-parse --short HEAD || echo '${ if (self ? shortRev) then self.shortRev else "<ismeretlen>"}')"
             VARS="\\def\\builddate{$BUILDDATE} \\def\\buildcommit{$BUILDCOMMIT}"
             latexmk -interaction=nonstopmode -pdf -lualatex \
               -outdir="./build" -synctex=1 \

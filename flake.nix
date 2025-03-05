@@ -13,10 +13,10 @@
     };
   };
 
-  outputs = inputs@{ flake-parts, ... }:
+  outputs = inputs @ { self, flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        ./nix/flake-module.nix
+        ((import ./nix/flake-module.nix) self)
         inputs.treefmt-nix.flakeModule
       ];
       systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin" ];
