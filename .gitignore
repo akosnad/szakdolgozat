@@ -4,3 +4,4 @@ src/*.pdf
 ./*.pdf
 *.bak
 *.bak*
+build

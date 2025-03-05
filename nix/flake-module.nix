@@ -35,6 +35,11 @@ in
       config =
         let
           mainFile = config.document.mainFile;
+          buildCommand = /* sh */ ''
+            latexmk -interaction=nonstopmode -pdf -lualatex \
+            -outdir="./build" -synctex=1 \
+            "${mainFile}.tex"
+          '';
         in
         {
           packages.document = pkgs.stdenvNoCC.mkDerivation {
@@ -58,9 +63,7 @@ in
                 env TEXMFHOME="$TEMP/.cache" \
                   TEXMFVAR="$TEMP/.cache/texf-var" \
                   OSFONTDIR=${config.document.font}/share/fonts \
-                  latexmk -interaction=nonstopmode -pdf -lualatex \
-                  -outdir="./build" -synctex=1 \
-                  ${mainFile}.tex
+                  ${buildCommand}
               }
 
               echo "[BUILD] First run"
@@ -74,10 +77,22 @@ in
             '';
           };
 
-          devShells.document = pkgs.mkShell {
-            name = "latex-document-shell";
-            buildInputs = [ config.document.texlive pkgs.texlab ];
-          };
+          devShells.document =
+            let
+              doc-watcher = pkgs.writeShellApplication {
+                name = "doc-watcher";
+                runtimeInputs = with pkgs; [ watchexec coreutils ] ++ [ config.document.texlive ];
+                text = ''
+                  export OSFONTDIR="${config.document.font}/share/fonts"
+                  watchexec -r -w . -i 'build/*' -- \
+                    ${buildCommand}
+                '';
+              };
+            in
+            pkgs.mkShell {
+              name = "latex-document-shell";
+              buildInputs = [ config.document.texlive pkgs.texlab doc-watcher ];
+            };
         };
     });
   };
