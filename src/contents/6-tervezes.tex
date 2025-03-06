@@ -1,21 +1,34 @@
 \chapter{Tervezés}
-Alkamazmazott módszertan/technológiák ismertetése: A dolgozat témájához illeszkedve kell részletezni a feladat megoldásához, megvalósításához kapcsolódó szakmai hátteret.
+% Alkamazmazott módszertan/technológiák ismertetése: A dolgozat témájához illeszkedve kell részletezni a feladat megoldásához, megvalósításához kapcsolódó szakmai hátteret.
+
+\section{A rendszer  céljai}
+
+Itt definiálom, hogy a rendszer mit kell tudjon végrehajtson, mit várunk el tőle.
+Kimondjuk, hogy miből áll a teljes rendszer, mit tervezünk megvalósítani.
+Megfogalmazom a biztonsági elvásárokat, kényelmi szempontokat (+okosotthon-integráció).
 
 \section{Döntési lehetőségek értékelése}
-\paragraph{}
-\lipsum[9] % 1 random bekezdés - töröld ki
+
+A korábban kutatottak alapján kiértékelem, hogy a létező megoldások milyen minőségben felelnek meg a célunknak.
 
 \section{Választott megoldások indoklása}
-\subsection{Megoldás1}
-\paragraph{}
-\lipsum[10] % 1 random bekezdés - töröld ki
-\paragraph{}
-\lipsum[11] % 1 random bekezdés - töröld ki
 
-\subsection{Megoldás2}
-\paragraph{}
-\lipsum[12] % 1 random bekezdés - töröld ki
-\paragraph{}
-\lipsum[13] % 1 random bekezdés - töröld ki
+Itt részletezem miért az ESP32 platformot, majd miért a Rust programozási nyelvet használjuk.
+Előnyei / hátrányai egyebekkel szemben. A célt milyen mélységben képes megvalósítani. Szempont a
+mérnöki tervezés, szoftverfejlesztés környezetének használhatósága is.
+
+\subsection{ESP32 platform}
+
+Ismertető az architektúráról.
+
+\subsection{Rust környezet}
+
+Rövid ismertető a nyelvről, miért jó választás esetünkben. A nyelv körüli ekoszisztéma és a hardver integrációjáról ismertetés.
+
+\subsection{MQTT protokoll}
+
+A riasztórendszer és az okosotthon közötti protokoll. Ismertető, mire jó és mire nem + ide miért jó.
+
+\subsection{Home Assistant okosotthon}
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
