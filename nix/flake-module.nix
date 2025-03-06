@@ -27,7 +27,7 @@ in
               amstex dirtytalk float enumitem svg polyglossia babel-hungarian babel
               latex-uni8 graphics geometry biber biblatex tocloft titlesec adjustbox
               bookmark url csquotes listings listings-ext sourcecodepro silence
-              biblatex-ieee ly1 metafont;
+              biblatex-ieee ly1 metafont transparent catchfile;
           });
         };
         document.font = mkOption {
@@ -45,7 +45,7 @@ in
             BUILDCOMMIT="$(git rev-parse --short HEAD || echo '${ if (self ? shortRev) then self.shortRev else "<ismeretlen>"}')"
             VARS="\\def\\builddate{$BUILDDATE} \\def\\buildcommit{$BUILDCOMMIT}"
             latexmk -interaction=nonstopmode -pdf -lualatex \
-              -outdir="./build" -synctex=1 \
+              -outdir="./build" -synctex=1 --shell-escape \
               -pretex="\relax${texvars} $VARS" \
               -usepretex "${mainFile}.tex"
           '');
@@ -61,7 +61,7 @@ in
           packages.document = pkgs.stdenvNoCC.mkDerivation {
             name = "latex-document";
             src = config.document.source;
-            buildInputs = [ pkgs.coreutils config.document.texlive config.document.font locales ];
+            buildInputs = [ pkgs.coreutils pkgs.inkscape config.document.texlive config.document.font locales ];
             phases = [ "unpackPhase" "buildPhase" "installPhase" ];
             buildPhase = ''
               set -o errexit
@@ -90,17 +90,17 @@ in
             let
               doc-watcher = pkgs.writeShellApplication {
                 name = "doc-watcher";
-                runtimeInputs = with pkgs; [ watchexec coreutils ] ++ [ config.document.texlive ];
+                runtimeInputs = with pkgs; [ watchexec coreutils inkscape ] ++ [ config.document.texlive ];
                 text = ''
                   export OSFONTDIR="${config.document.font}/share/fonts"
-                  watchexec -r -w . -i 'build/*' -- \
+                  watchexec -r --print-events -- \
                     ${buildCommand}
                 '';
               };
             in
             pkgs.mkShell {
               name = "latex-document-shell";
-              buildInputs = [ config.document.texlive pkgs.texlab doc-watcher ];
+              buildInputs = [ config.document.texlive pkgs.texlab pkgs.inkscape doc-watcher ];
             };
         };
     });
