@@ -1,29 +1,80 @@
 \chapter{Bevezetés}
-% Csak példaként, hogy hogy működik a dolog:
-\section{Előszó}
+
+\paragraph{} Manapság az informatika mindenhol jelen van. Nem túlzás, ha
+azt mondjuk, hogy ma már elkerülhetetlen a számítógépek jelenléte, bármely
+iparágról is legyen szó. Az informatika erre rendezkedett be, illetve az
+a célja, hogy kisegítse és támogassa a világban zajló események folyását.
+Az informatika a biztonságtechika világában is jelentősen számottevő, mely
+egy szerteágazó, multidiszciplináris témakör. Ilyen rendszerek különböző
+kategóriákba sorolhatóak, mint például: távfelügyeleti rendszerek,
+megfigyelőrendszerek (kamerarendszerek), beléptetőrendszerek és behatolásjelző
+rendszerek. \cite{bizt-rendszerek} Sok háztartásban találkozhatunk 
+ilyen rendszerekkel, melyeket bizonyára egy beépített célszámítógép
+vezérel. A dolgozatom egy ilyen rendszer tervezésével és megvalósításával
+foglalkozik.
+
+\section{Feladat}
 % Az elvégzett munka kontextusa, szakmai indoklása, motivációk, célkitűzés és az elvégzett feladatok összefoglalása.
 
-\paragraph{} A rendszer tervezésének, illetve annak megvalósítása mögötti eredeti szakmai motivációmat szeretném kifejteni.
+\paragraph{}
 
-Az Espressif ESP32 platformcsaládja viszonylag olcsó, általános célú
-mikrokontrollereket foglal magába. Szoftveres támogatottsága az elmúlt néhány
-évben növekvő figyelmet élvez, különösen a Rust programozási nyelv körében. Ez
-a hardver és szoftver kombináció az iparágban meglehetősen újkeletűnek mondható
-például egy Arduino és a hozzá tartozó széleskörű hardveres és szoftveres
-támogatottsággal szemben. Első meggondolásra felmerül a kérdés, hogy egy
-biztonságkritikus rendszerben miért esett a választás egy viszonylag újkeletű
-technológiára. A dolgozat során ennek indoklásával szeretnék foglalkozni, és
-kutatni a megvalósításban alkalmazott technológiák előnyeit, illetve hátrányait
-már bevált és az iparágban már régebb óta elterjedt módszerekkel és megoldásokkal.
+A kitűzött cél a következő: Alkossunk meg egy olyan
+biztonságtechnikai rendszert, mely a modern háztartásban megállja a helyét.
+Ezt a kijelentésünket egy ilyen szakdolgozat keretében bizonyára nem lehet
+teljesíteni, de a célunk az, hogy annak eléréséhez egy biztos alapot adjunk.
+Ahhoz, hogy ezt belátható keretek között lehessen értelmezni, szükséges
+megkötéseket és elvárásokat helyezni a projektre.
+
+A legelső konkretizáció az, hogy az említett "alap" felépítését a
+következő elemekből definiáljuk (továbbiakban: "a rendszer"):
+
+\begin{itemize}
+	\item Központi egység,
+	\item PIR mozgásérzékelők,
+	\item IoT integrációs lehetőség biztosítása vezetékes/WiFi hálózatok felhasználásával.
+\end{itemize}
+
+Ebből már látható, hogy a rendszer elsősorban behatolásjelzésre képes.
+További funkciókkal való bővítés nem tárgya a dolgozatnak, de fontos eleme a
+rendszernek, hogy minimális biztonságtechnikai elvárásoknak megfeleljen már a legelső
+koncepció is.
+
+A rendszer feladata az érzékelt események kezelése és a felhasználók értesítése
+SMS-en vagy e-mail-en, vagy egyéb kommunikációs csatornákon. Emellett kiemelt
+cél a rendszer okosotthon-megoldásokkal való integrálása. Az okosotthon
+rendszer teljeskörű működése ezen a dolgozaton túlmutat, viszont az előzetes
+kutatás során tisztában kell lenni azok, a rendszerrel való integrációs
+lehetőségeiről.
+
+A központi egység a PIR mozgásérzékelőket kezeli és azok eseményeit dolgozza
+fel. Továbbá vezetékkel vagy vezeték nélkül interfészel a hálózattal, melyen
+keresztül képes integrációt létesíteni az okosotthonnal.
+
+Feladatom irodalmi adatok alapján megismerkedni a hardveres és szoftveres biztonsági
+megoldásokkal és felkeresni számos hasonló rendszert. Megismerni azok
+működését és összegyűjteni azok választott megoldásait. Kiválasztom a központi
+egység megvalósításához a megfelelő hardveres platformot, illetve programozási
+környezetet és nyelvet. Figyelembe véve, hogy a központi egység és az okosotthon
+által támogatott közös kommunikációs protokollt megválasztva kényelmes legyen
+annak használata.
+
+A tervezés befejeztével elkészítem a központi egység hardveres és szoftveres
+gyakorlati megvalósítását. A központi egység szoftverét kiegészítve lefejlesztem
+az integrációt a választott protokollt használva. Értékelem a megvalósított
+rendszert az eredetileg kitűzött célokat figyelembe véve. Összehasonlítom az
+előzetesen megismert rendszerekkel, azokkal szembeni hiányosságait és előnyeit
+kigyűjtöm. Végül a rendszer továbbfejlesztési lehetőségeit keresem meg,
+javaslatot adok azokra.
 
 % -------------------------------------------------------------
 \section{A szakdolgozat felépítése}
+
 A szakdolgozat az alábbi fejezeteken át ismerteti a munkát:
 
 \paragraph{2. fejezet} A megvalósítandó rendszer tervezését megelőző kutatások
 
-\paragraph{3. fejezet} A rendszer tervezése a választott technológiákkal
+\paragraph{3. fejezet} A rendszer megtervezése a választott technológiákkal
 
-\paragraph{4. fejezet} A megvalósított rendszer ismertetése, a szoftveres integrációk részleteséze
+\paragraph{4. fejezet} A megvalósított rendszer ismertetése, a szoftveres integráció részleteséze
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
