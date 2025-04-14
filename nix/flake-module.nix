@@ -27,7 +27,7 @@ in
               amstex dirtytalk float enumitem svg polyglossia babel-hungarian babel
               latex-uni8 graphics geometry biber biblatex tocloft titlesec adjustbox
               bookmark url csquotes listings listings-ext sourcecodepro silence
-              biblatex-ieee ly1 metafont transparent catchfile microtype;
+              biblatex-ieee ly1 metafont transparent catchfile microtype l3kernel l3packages;
           });
         };
         document.font = mkOption {

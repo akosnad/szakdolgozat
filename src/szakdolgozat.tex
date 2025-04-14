@@ -8,7 +8,8 @@
 \documentclass[a4paper,11pt,twoside]{report}
 
 % Betűtípus váltása
-%\renewcommand{\familydefault}{ppl}
+% \renewcommand{\familydefault}{bch}
+\usepackage{charter}
 % További betűtípusok: https://www.sharelatex.com/learn/Font_typefaces
 
 % Tartalomjegyzék formázásához
@@ -75,12 +76,15 @@
 % -------------------------------------------------------
 
 % ékezetes betűk kezelése
-\usepackage[utf8]{inputenc}
+% \usepackage[utf8]{inputenc}
 
 % ékezetes betűknél is legyen automatikus elválasztás
-\usepackage[T1]{fontenc}
+% \usepackage[T1]{fontenc}
+\usepackage{fontspec}
+\setmonofont{Recursive Mono Linear Static}
 
 % nyelvi csomag
+\def\magyarOptions{defaults=hu-min}
 \usepackage[english, magyar]{babel}
 
 % képletekhez kell
