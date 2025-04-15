@@ -1,4 +1,6 @@
 build-document:
+  tags:
+      - docker
   image: nixos/nix
   stage: build
   script:
