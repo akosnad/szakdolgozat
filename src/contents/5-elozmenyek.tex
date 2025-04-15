@@ -1,15 +1,13 @@
 \chapter{Előzmények}
-% \paragraph{} irodalomkutatás, hasonló alkotások bemutatása, az ezekből a
-% dolgozat készítője által levonható következtetések. A szakirodalom önálló,
-% kritikai elemzése.
 
 \elozmenyekintro
 
 \section{Kereskedelmi megoldások elemzése}
 
-\paragraph{} Számos cég foglalkozik biztonságtechnikával, közöttük sok évnyi
-tapasztalattal, de viszonylag új versenytásak is jelen vannak a térben. Az
-általuk kínált megoldásokat az alábbi két nagy kategóriába tudom sorolni:
+\paragraph{} Számos cég foglalkozik biztonságtechnikával, közöttük van sok
+évnyi tapasztalattal rendelkező, de viszonylag új versenytásak is jelen vannak
+a térben. Az általuk kínált megoldásokat az alábbi két nagy kategóriába tudom
+sorolni:
 \begin{enumerate}
 	\item "Hagyományos", komplett, telepített ipari rendszerek
 	\item Úgynevezett "DIY", szakember nélkül, házilag be- vagy összeszerelhető
@@ -20,36 +18,124 @@ igények alapján ad ajánlatot, illetve hoz döntést, hogy a rendszer mely
 elemeket fogja tartalmazni. A telepítés szintúgy egy szakember feladata. Az
 ilyen termékeknél nem szempont az "onboarding" élmény a végfelhasználó számára,
 ellenben az utóbbi kategóriával. A DIY rendszereknél a beszerelés kezdetétől
-fogva a végfelhasználóra van bízva a rendszer.
+fogva a végfelhasználóra van bízva a rendszer. A két kategória alapján
+választottam 2-2 terméket vizsgálatra, melyeket \aref{tab:analyzed-systems}.
+táblázatban jegyeztem le. Bár a Homey termékcsalád nem elsősorban biztonsági
+rendszer - hanem komplett okosotthon megoldás -, mégis lehetőség van
+objektumvédelemre programozni. Itt már bizonyára homályos a határ, hogy mit
+nevezhetünk riasztórendszernek és okosotthon rendszernek, ezért ezeket mind a
+DIY kategória alá sorolom.
 
-Ezt a megkülönböztetést azért tartom fontosnak, mert - megfigyelésem szerint
-- az általam nevezett hagyományos rendszerek sok esetben nem adnak lehetőséget
-bármiféle integrációs lehetőségre, illetve elavult megoldásokat kínálnak arra.
-Egy ilyen rendszerrel potenciálisan nehezebb interfészelni egy modern okosotthon
-megoldás keretében, mint az újabb DIY rendszerek esetében, melyek előtérbe
-helyezik annak fontosságát.
+A két kategória közötti megkülönböztetést azért tartom fontosnak, mert
+- megfigyelésem szerint - a hagyományos rendszerek sok esetben nem adnak
+lehetőséget bármiféle integrációs lehetőségre, illetve elavult megoldásokat
+kínálnak arra. Egy ilyen rendszerrel potenciálisan nehezebb interfészelni egy
+modern okosotthon megoldás keretében, mint az újabb DIY rendszerek esetében,
+melyek előtérbe helyezik annak fontosságát, vagy már eleve okosotthon
+rendszerként üzemelnek. Ennek ellenére a DIY rendszereknek is megvannak a
+hátrányai. Ezeken szeretnék a következőkben végigjárni, mérlegelni a két
+megközelítés között.
 
-Ennek ellenére a DIY rendszereknek is megvannak a hátrányai. A legtöbb
-rendszerben minden hardver elem saját akkumulátorral van ellátva, ahol fenn
+\paragraph{}
+\begin{table}[htbp!]
+	\begin{center}
+		\begin{tabular}{r | r l}
+			\textbf{Kategória} & \textbf{Márkanév} & \textbf{Termék(család)}                                \\ \hline\hline
+			1.                 & Paradox           & Magellan MG5050+                                       \\ \hline
+			1.                 & DSC               & HS2032PCBE                                             \\ \hline
+			2.                 & Ring              & Alarm (\textit{Base Station, Keypad, Motion Detector}) \\ \hline
+			2.                 & SimpliSafe        & \textit{Base Station, Keypad, Motion Sensor}           \\ \hline
+			2.                 & Homey             & Pro                                                    \\
+		\end{tabular}
+	\end{center}
+	\caption{Az elemzett kereskedelmi riasztórendszerek}
+	\label{tab:analyzed-systems}
+\end{table}
+
+\subsection{Architektúra és felépítés}
+
+\paragraph{} Minden vizsgált termék univerzálisan tartalmaz egy központi
+egységet, ami a rendszer többi elemét kezeli. Ez a megközelítés ideális
+architektúra tervezési szempontból, mert így a rendszer logikájának egyetlen
+igazságforrása van. Könnyű redundanciát felépíteni, ha az eszközök tápellátása
+is a központi egységről vannak származtatva, mert így elég akár egyetlen
+akkumulátort használni. De hátrány, hogy minden eszköz és a központ között
+vezetéket kell kiépíteni. A tápellátás ilyen jellegű megoldását mind a
+Paradox és a DSC rendszer is alkalmazza. \cite{paradox} \cite{dsc} Mind a
+2. kategória készülékeiről ez nem mondható el, hiszen azok központi egységei
+és egyéb perifériái között vezeték nélküli a kommunikáció. A \textit{Ring
+Alarm Base 	Station} és \textit{Homey Pro} központi egységek önmaguk képesek
+vezetékes hálózaton kommunikálni, de az egyéb kiegészítők nem. A legtöbb DIY
+rendszerben számos hardver elem saját akkumulátorral van ellátva, ahol fenn
 áll az üzemkimaradás veszélye akkor, ha nem rendelkeznek bármilyen újratöltési
-lehetőséggel. Sok rendszer lényegében egy házon belül fejlesztett IoT hub és
-a hozzá tartozó IoT kiegészítőkből áll. Ebből kifolyólag a szoftver legtöbb
-esetben zárt, és a rendszer teljeskörű funkcionalitása egy digitális előfizetés
-keretében elérhető.
+lehetőséggel, illetve ha nem újratölthető akkumulátorokkal vannak ellátva.
 
-Az alábbi termékeket használtam fel az elemzésre:
+Egy biztonságkritikus rendszer vezeték nélküli csatornán üzemeltetése nagy
+vállalkozás, mivel garantálni kell, hogy az adat átvitele megfelelően titkosítva
+van és elegendően hibatűrő vagy hibajavítő képességű. Ez azt is jelenti, hogy
+a perifériákkal való kommunikáció titkosítása alapvető elvárás. A felsorolt
+rendszerek mind \textit{Z-wave} vagy \textit{Zigbee} protokollokat használnak,
+melyek a $800 - 900\ Mhz$ frekvenciatartományban üzemelnek. \cite{zwave-spec}
+\cite{zigbee-spec} Ez a tartomány segít az adatáviteli hiba minimalizálásában,
+mivel egy háztartás leginkább a $2.4\ Ghz$ sávon van kitéve zajnak.
+\cite{2-4-spectrum} De mivel az említett protokollok mesh hálózat formájában
+működnek, előfordulhat, hogy egyetlen meghibásodott eszköz miatt a többi eszköz
+kommunikációja degradálódik (vagy legrosszabb esetben teljesen megszűnik).
+Ezek a szempontok kevésbé kritikusak egy csupán vezetékes rendszernél. Mivel az
+adatmédium fizikailag hozzáférhetetlenné tehető, ezért nem mindig elvárt, hogy
+az adatfolyam titkosítva legyen. Illetve, a zaj mértéke is nagyságrendekkel
+kisebb, ezért a hibatűrés kérdése sem olyan nagy mértékű. Ez a rendszer
+architektúráján sokat egyszerűsít, kevesebb számítási igényhez vezet, csökkentve
+az anyagárakat. A hagyományos rendszerek emiatt nagyobb redundanciát képesek
+elérni, mint a DIY rendszerek.
 
-\begin{itemize}
-	\item a
-	\item b
-\end{itemize}
+Szempont a bővíthetőség, mely egyérteműen könyebb a DIY rendszerek esetében.
+Újabb szenzorok és kiegészítők beszerelését ugyanúgy a végfelhasználó önmaga
+el tudja végezni és ez számára kényelmes. Ellenben a hagyományos rendszerekkel,
+ahol az utólagos bővítés sokkal több befektetést igényel. Mozgásérzékelők
+beszerelése egy vezetékes rendszerbe megköveteli, hogy új vezetékeket vezessünk
+ki a szenzorhoz, ami kényelmetlen lehet, de akár megoldhatatlan is - a háztartás
+körülményeitől függően. A központi egységbe való bekötés nem a végfelhasználó
+feladatköréhez van kiszabva, ezért  megintcsak szakember szükséges, illetve a
+központi egység újraprogramozása is igényel előzetes tudást.
+
+\subsection{Költséghatékonyság és gazdasági szempontok}
+
+\paragraph{} Az összes vizsgált DIY rendszer lényegében egy házon belül
+fejlesztett IoT hub és a hozzá tartozó IoT kiegészítőkből áll. Ebből kifolyólag
+a szoftver legtöbb esetben zárt, és a rendszer teljeskörű funkcionalitása
+tipikusan egy digitális előfizetés keretében elérhető. Ez igaz a \textit{Ring}
+és \textit{SimpliSafe} termékeire, de a \textit{Homey Pro} megadja a lehetőséget
+előfizetések nélkül a teljes funkcionalitás kihasználására. Bár a hardver és
+szoftver esetükben is zárt, de a rendelkezésre állás növelhető és a hosszú távú
+költségek minimalizálhatóak a felhős csatlakozás nélküli üzemmel. A hagyományos
+rendszerekről is elmondható hogy zárt technológiákkal működnek, de mivel
+nincsen internetkapcsolatuk, ezért nincsen hozzájuk kötött előfizetés alapú
+szolgáltatás.
+
+A kezdeti beruházás a DIY rendszereknél kevesebb, mint hagyományos
+rendszereknél. Ahogy említettem, az utóbbi esetében szakember szükséges
+a rendszer kiépítésére, ami plusz költség pénzügyileg és időben is. DIY
+rendszernél valójában a pénzügyi költség csak az eszközök ára, esetleg a
+sajátkezű telepítés időben lehet költséges. És valóban, a termékek árában is
+ez reflektálódik, mivel a kezdeti költségviselés DIY rendszereknél kevesebb,
+abból adódóan, hogy a hosszú távú költségekre van helyezve a hangsúly. A
+hagyományos rendszereknek sok esetben egyszeri "belépési áruk" van, ami után az
+üzemeltetési költség közel nulla (az áramfogyasztásból és a meghibásodásokból
+folyó plusz költségeket figyelmen kívül hagyva). A felhő alapú IoT világában
+az infrastruktúra üzemeltetési költsége a végfelhasználóra terjed, általában
+havi előfizetés formájában. Itt is ezt vehetjük észre. Mind a \textit{Ring},
+\textit{SimpliSafe} és a \textit{Homey} termékei mellé lehetőség van felhő
+alapú biztonsági mentésre, havidíjas előfizetés keretében. Ez persze előny is
+és egyben hátrány is lehet a hagyományos rendszerekkel szemben, mivel ott szóba
+sem jön a felhővel integrálás. Lehet, hogy igény vagy biztonsági szempont,
+hogy minél inkább elszigetelt legyen a rendszer, ekkor hátrány bármilyen külső
+interfészelés.
 
 \section{Biztonságtechnikai kérdések}
 
 \subsection{Mechnanikai biztonság}
 
 \subsection{Informatikai biztonság}
-
-\section{Integrációs lehetőségek}
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
