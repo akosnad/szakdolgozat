@@ -205,6 +205,9 @@
 
 % -------------------------------------------------------
 
+% karakterszám exportálása
+\usepackage{moreverb}
+\immediate\write18{texcount -char -tex -merge -sum ./\jobname.tex > ./build/charcount.tex}
 
 % ------------- Dokumentum legenerálása -----------------
 \begin{document}

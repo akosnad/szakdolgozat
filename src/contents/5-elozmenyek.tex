@@ -40,12 +40,12 @@ megközelítés között.
 \begin{table}[htbp!]
 	\begin{center}
 		\begin{tabular}{r | r l}
-			\textbf{Kategória} & \textbf{Márkanév} & \textbf{Termék(család)}                                \\ \hline\hline
-			1.                 & Paradox           & Magellan MG5050+                                       \\ \hline
-			1.                 & DSC               & HS2032PCBE                                             \\ \hline
-			2.                 & Ring              & Alarm (\textit{Base Station, Keypad, Motion Detector}) \\ \hline
-			2.                 & SimpliSafe        & \textit{Base Station, Keypad, Motion Sensor}           \\ \hline
-			2.                 & Homey             & Pro                                                    \\
+			\textbf{Kategória} & \textbf{Gyártó} & \textbf{Termék(család)}                                     \\ \hline\hline
+			1.                 & Paradox         & Magellan MG5050+                                            \\ \hline
+			1.                 & DSC             & HS2032PCBE                                                  \\ \hline
+			2.                 & Ring            & Ring Alarm (\textit{Base Station, Keypad, Motion Detector}) \\ \hline
+			2.                 & SimpliSafe      & SimpliSafe (\textit{Base Station, Keypad, Motion Sensor})   \\ \hline
+			2.                 & Anthom          & Homey Pro                                                   \\
 		\end{tabular}
 	\end{center}
 	\caption{Az elemzett kereskedelmi riasztórendszerek}
@@ -74,7 +74,7 @@ Egy biztonságkritikus rendszer vezeték nélküli csatornán üzemeltetése nag
 vállalkozás, mivel garantálni kell, hogy az adat átvitele megfelelően titkosítva
 van és elegendően hibatűrő vagy hibajavítő képességű. Ez azt is jelenti, hogy
 a perifériákkal való kommunikáció titkosítása alapvető elvárás. A felsorolt
-rendszerek mind \textit{Z-wave} vagy \textit{Zigbee} protokollokat használnak,
+rendszerek mind \textit{Z-wave} vagy \textit{ZigBee} protokollokat használnak,
 melyek a $800 - 900\ Mhz$ frekvenciatartományban üzemelnek. \cite{zwave-spec}
 \cite{zigbee-spec} Ez a tartomány segít az adatáviteli hiba minimalizálásában,
 mivel egy háztartás leginkább a $2.4\ Ghz$ sávon van kitéve zajnak.
@@ -131,6 +131,33 @@ alapú biztonsági mentésre, havidíjas előfizetés keretében. Ez persze elő
 sem jön a felhővel integrálás. Lehet, hogy igény vagy biztonsági szempont,
 hogy minél inkább elszigetelt legyen a rendszer, ekkor hátrány bármilyen külső
 interfészelés.
+
+\subsection{Integrációs lehetőségek}
+
+\paragraph{} Most a rendszerekkel való interfészelés lehetőségeit nézzük meg.
+Mindkét hagyományos rendszer képes valamilyen alacsony szintű hardveres módon
+kommunikálni külső eszközzel. A \textit{Paradox Magellan} központi egysége
+látszólag ad lehetőséget két soros porton keresztüli interfészelésre harmadik
+fél számára. \cite{paradox} De a soros porton használt protokoll nem ismert,
+illetve a gyártó nem ad ki róla dokumentációt. Ennek oka az lehet, hogy a
+telepítői útmutató szerint házon belül fejlesztett programozható relé modulokat
+és egy IP kommunikátor modult lehet hozzákötni az központi egységhez, ami
+lényegében ugyanúgy egy zárt rendszer marad, ha a soros portot vesszük csak
+figyelembe. A relé modulokkal lehetséges különböző események hatására kiváltani
+a relék kapcsolását. A \textit{Paradox} saját szoftverével lehetséges csak a
+relék programozása, illetve az IP kommunikátor szintén csak a szoftverrel képes
+interfészelni. \cite{paradox} Ez kifejezetten korlátozott megoldás a DIY rendszerekkel szemben.
+A DIY rendszerek IoT hátterükből adódóan a gyártók számára egyszerűbb  magas
+szintű protokollok és integrációk implementálása. Az itt vizsgált rendszerek
+eleve olyan protokollokat és módszereket használnak a saját perifériákkal való
+kommunikáláshoz, amelyek sokkal általánosabb célúak, mint a riasztórendszerekre
+specifikusan kitalált protokollok. Korábban megemlítésre került például a
+\textit{Z-wave} és \textit{ZigBee}. Ezek a protokollok okosotthon rendszerek
+keretében elterjedtek, általános célra használhatóak. Továbbá a \textit{Homey}
+tűnik itt ki a sorból, mert támogat \textit{WiFi} és vezetékes \textit{Ethernet}
+kapcsolatot is. Számos általános célú protokollon és médiumon képes üzemelni,
+mint például: \textit{Matter, Thread, Z-Wave Plus, ZigBee, Infrared, Bluetooth}.
+\cite{homey}
 
 \section{Biztonságtechnikai kérdések}
 
