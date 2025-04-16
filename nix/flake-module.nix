@@ -28,7 +28,7 @@ in
               latex-uni8 graphics geometry biber biblatex tocloft titlesec adjustbox
               bookmark url csquotes listings listings-ext sourcecodepro silence
               biblatex-ieee ly1 metafont transparent catchfile microtype
-              l3kernel l3packages texcount moreverb;
+              l3kernel l3packages texcount moreverb pdfpages pdflscape;
           });
         };
         document.font = mkOption {
