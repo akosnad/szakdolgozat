@@ -207,6 +207,28 @@
 }
 
 % -------------------------------------------------------
+% fejezetek elején és a kivonatba bekerülő intro bekezdésekhez segéd parancsok
+\usepackage{etoolbox}
+
+\newwrite\chapterintrosfile
+
+\newif\ifcollectingintros
+\collectingintrosfalse
+
+\newcommand{\chapterintros}{}
+
+% \immediate\openout\chapterintrosfile=chapterintros.tmp
+
+% hozzáfűzés a szöveghez
+\newcommand{\chapterintro}[1]{%
+    \ifcollectingintros
+        \gappto{\chapterintros}{\par #1\par}%
+    \fi
+    \paragraph{} #1
+}
+
+
+% -------------------------------------------------------
 
 % karakterszám exportálása
 \usepackage{moreverb}
@@ -218,5 +240,10 @@
 \titleformatting
 
 \input{contents.tex}
+
+\ifcollectingintros
+	\immediate\write\chapterintrosfile{\chapterintros}
+	\immediate\closeout\chapterintrosfile
+\fi
 
 \end{document}

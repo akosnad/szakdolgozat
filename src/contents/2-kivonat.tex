@@ -17,9 +17,10 @@
 % gyakorlati megvalósítását. Értékelje a megvalósított rendszert, keresse
 % meg annak továbbfejlesztési lehetőségeit és adjon javaslatot ezek megvalósítására.
 
-\bevezetesintro
-\elozmenyekintro
-\tervezesintro
-\eredmenyekintro
+\paragraph{}
+\IfFileExists{chapterintros.tmp}{\input{chapterintros.tmp}}{}
+
+\immediate\openout\chapterintrosfile=chapterintros.tmp
+\collectingintrostrue
 
 \clearpage
