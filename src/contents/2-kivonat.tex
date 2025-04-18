@@ -18,7 +18,11 @@
 % meg annak továbbfejlesztési lehetőségeit és adjon javaslatot ezek megvalósítására.
 
 \paragraph{}
-\IfFileExists{chapterintros.tmp}{\input{chapterintros.tmp}}{}
+\IfFileExists{chapterintros.tmp}{
+	\begin{customabstract}
+		\input{./build/chapterintros.tmp}
+	\end{customabstract}
+}{}
 
 \immediate\openout\chapterintrosfile=chapterintros.tmp
 \collectingintrostrue
