@@ -1,10 +1,10 @@
 % Ez a fájl felelős azért, hogy a projekt fájljait összefűzze egy kimeneti pdf-fé.
 
 % Ezeket írd át...
-\def\tipus{SZAKDOLGOZAT} % --> ha MSc-s vagy, írd át "DIPLOMAMUNKA"-ra!
+\def\tipus{\textbf{Szakdolgozat}} % --> ha MSc-s vagy, írd át "DIPLOMAMUNKA"-ra!
 \def\nev{Nádudvari Ákos}
 \def\kepzes{Mérnökinformatikus BSc}
-\def\cim{ESP32 alapú biztonsági rendszer tervezése és megvalósítása Rust nyelv használatával, okosotthon-integrációval}
+\def\cim{\textsl{ESP32 alapú biztonsági rendszer tervezése és megvalósítása Rust nyelv használatával, okosotthon-integrációval}}
 \def\temavezetok{Témavezető:\\Tihanyi Attila Kálmán}
 
 %TC:ignore
@@ -17,8 +17,8 @@
 
 % Kötelező részek
 % Ha nem szeretnéd ezeket a részeket feltüntetni a tartalomjegyzékben, akkor egyszerűen töröld az \addcontentsline kezdetű sorokat.
-\addcontentsline{toc}{chapter}{Témabejelentő}
 \includepdf{./images/temabejelento.pdf}
+\addcontentsline{toc}{chapter}{Témabejelentő}
 
 % Hogy kétoldalas nyomtatás esetéb a témabejelentő közvetlenül a címlap után lehessen
 % \ureslap

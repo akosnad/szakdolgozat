@@ -60,6 +60,11 @@
 \titleformat{\section}[block] {\normalfont\Large\bfseries}{\thesection.}{1em}{\Large}
 % -------------------------------------------------------
 
+\makeatletter
+\let\l@chapternonum\l@chapter
+\newcounter{chapternonum}
+\renewcommand{\thechapternonum}{}
+\makeatother
 
 % Kötelező formázás
 % -------------------------------------------------------
@@ -149,6 +154,9 @@
 
 % témabejelentő PDF importálásához
 \usepackage{pdfpages}
+
+% jobb táblázatok
+\usepackage{tabularray}
 
 % forrás: https://tex.stackexchange.com/a/294990
 \newcommand{\ExternalLinkIcon}{%

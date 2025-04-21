@@ -73,29 +73,33 @@ Paradox és a DSC rendszer is alkalmazza. \cite{paradox} \cite{dsc} Mind a
 2. kategória készülékeiről ez nem mondható el, hiszen azok központi egységei
 és egyéb perifériái között vezeték nélküli a kommunikáció. A \textit{Ring
 	Alarm Base 	Station} és \textit{Homey Pro} központi egységek önmaguk képesek
-vezetékes hálózaton kommunikálni, de az egyéb kiegészítők nem. A legtöbb DIY
-rendszerben számos hardver elem saját akkumulátorral van ellátva, ahol fenn
-áll az üzemkimaradás veszélye akkor, ha nem rendelkeznek bármilyen újratöltési
-lehetőséggel, illetve ha nem újratölthető akkumulátorokkal vannak ellátva.
+vezetékes hálózaton kommunikálni, de az egyéb kiegészítők nem. A legtöbb
+DIY rendszerben számos hardver elem saját akkumulátorral van ellátva, ahol
+fenn áll az üzemkimaradás veszélye akkor, ha nem rendelkeznek bármilyen
+újratöltési lehetőséggel, illetve ha nem újratölthető akkumulátorokkal
+vannak ellátva. A rendszerek megbízhatóságról és annak különböző hatásairól
+\aref{kereskedelmi-megbizhatosag}. fejezetben kerül szó részletesebben, itt a
+mérnöki és informatikai megfontolásokat elemzem.
 
-Egy biztonságkritikus rendszer vezeték nélküli csatornán üzemeltetése nagy
-vállalkozás, mivel garantálni kell, hogy az adat átvitele megfelelően titkosítva
-van és elegendően hibatűrő vagy hibajavítő képességű. Ez azt is jelenti, hogy
-a perifériákkal való kommunikáció titkosítása alapvető elvárás. A felsorolt
-rendszerek mind \textit{Z-wave} vagy \textit{ZigBee} protokollokat használnak,
-melyek a $800 - 900\ Mhz$ frekvenciatartományban üzemelnek. \cite{zwave-spec}
-\cite{zigbee-spec} Ez a tartomány segít az adatáviteli hiba minimalizálásában,
-mivel egy háztartás leginkább a $2.4\ Ghz$ sávon van kitéve zajnak.
-\cite{2-4-spectrum} De mivel az említett protokollok mesh hálózat formájában
-működnek, előfordulhat, hogy egyetlen meghibásodott eszköz miatt a többi eszköz
-kommunikációja degradálódik (vagy legrosszabb esetben teljesen megszűnik).
-Ezek a szempontok kevésbé kritikusak egy csupán vezetékes rendszernél. Mivel az
+Egy biztonságkritikus rendszer vezeték nélküli csatornán üzemeltetése
+nagy vállalkozás, mivel garantálni kell, hogy az adat átvitele megfelelően
+titkosítva van és elegendően hibatűrő vagy hibajavítő képességű. Ez azt is
+jelenti, hogy a perifériákkal való kommunikáció titkosítása alapvető elvárás.
+A felsorolt rendszerek mind \textit{Z-wave} vagy \textit{ZigBee} protokollokat
+használnak, melyek a $800 - 900\ Mhz$ frekvenciatartományban üzemelnek.
+\cite{zwave-spec} \cite{zigbee-spec} Ez a tartomány segít az adatáviteli hiba
+minimalizálásában, mivel egy háztartás leginkább a $2.4\ GHz$ sávon van kitéve
+zajnak. \cite{2-4-spectrum} De mivel az említett protokollok mesh hálózat
+formájában működnek, \cite{zigbee-spec} \cite{zwave-spec} előfordulhat, hogy
+egyetlen meghibásodott eszköz miatt a többi eszköz kommunikációja degradálódik
+(vagy legrosszabb esetben teljesen megszűnik). \cite{zigbee-reliability} Ezek
+a szempontok kevésbé kritikusak egy csupán vezetékes rendszernél. Mivel az
 adatmédium fizikailag hozzáférhetetlenné tehető, ezért nem mindig elvárt, hogy
-az adatfolyam titkosítva legyen. Illetve, a zaj mértéke is nagyságrendekkel
-kisebb, ezért a hibatűrés kérdése sem olyan nagy mértékű. Ez a rendszer
-architektúráján sokat egyszerűsít, kevesebb számítási igényhez vezet, csökkentve
-az anyagárakat. A hagyományos rendszerek emiatt nagyobb redundanciát képesek
-elérni, mint a DIY rendszerek.
+az adatfolyam titkosítva legyen.  Illetve, a zaj mértéke is nagyságrendekkel
+kisebb, ezért a hibatűrés kérdése sem olyan nagy mértékű. \cite{wifi-enc}
+\cite{wired-vs-wireless} Ez a rendszer architektúráján sokat egyszerűsít,
+kevesebb számítási igényhez vezet, csökkentve az anyagárakat. A hagyományos
+rendszerek emiatt nagyobb redundanciát képesek elérni, mint a DIY rendszerek.
 
 Szempont a bővíthetőség, mely egyérteműen könyebb a DIY rendszerek esetében.
 Újabb szenzorok és kiegészítők beszerelését ugyanúgy a végfelhasználó önmaga
@@ -105,7 +109,7 @@ beszerelése egy vezetékes rendszerbe megköveteli, hogy új vezetékeket vezes
 ki a szenzorhoz, ami kényelmetlen lehet, de akár megoldhatatlan is - a háztartás
 körülményeitől függően. A központi egységbe való bekötés nem a végfelhasználó
 feladatköréhez van kiszabva, ezért  megintcsak szakember szükséges, illetve a
-központi egység újraprogramozása is igényel előzetes tudást.
+központi egység újraprogramozása is igényel előzetes tudást. \cite{paradox}
 
 \subsection{Integrációs lehetőségek}
 \label{kereskedelmi-integralhatosag}
@@ -118,17 +122,18 @@ platformokkal, illetve vezérlőközpontokkal. Ezen képességek megléte vagy h
 közvetlenül befolyásolja a rendszer nyitottságát, fejleszthetőségét, valamint a
 jövőbeni kompatibilitási lehetőségek spektrumát.
 
-A hagyományosnak tekinthető, ipari szintű biztonságtechnikai rendszerek
-közül mind a Paradox Magellan MG5050+, mind pedig a DSC PowerSeries Neo
-központi egységei rendelkeznek olyan interfészekkel, amelyek bizonyos szinten
-lehetőséget biztosítanak a külső eszközökkel való együttműködésre. Például a
-Paradox Magellan egységében jelen van két, elvileg külső modulokhoz hozzáférést
-engedő soros kommunikációs port is. Azonban ezen interfészek használata erősen
-korlátozott, mivel a gyártó nem bocsát nyilvánosan rendelkezésre semmilyen
-hivatalos dokumentációt a használt kommunikációs protokoll működéséről,
-struktúrájáról vagy specifikációjáról. Ez a zártság szándékosan limitálja a
-harmadik fél által készített rendszerek, például saját fejlesztésű szoftverek
-vagy alternatív hardverek csatlakoztathatóságát. \cite{paradox}
+A hagyományosnak tekinthető, ipari szintű biztonságtechnikai rendszerek közül
+mind a \textit{Paradox Magellan MG5050+}, mind pedig a \textit{DSC PowerSeries
+	Neo} központi egységei rendelkeznek olyan interfészekkel, amelyek bizonyos
+szinten lehetőséget biztosítanak a külső eszközökkel való együttműködésre.
+Például a \textit{Paradox Magellan} egységében jelen van két, elvileg külső
+modulokhoz hozzáférést engedő soros kommunikációs port is. Azonban ezen
+interfészek használata erősen korlátozott, mivel a gyártó nem bocsát nyilvánosan
+rendelkezésre semmilyen hivatalos dokumentációt a használt kommunikációs
+protokoll működéséről, struktúrájáról vagy specifikációjáról. Ez a zártság
+szándékosan limitálja a harmadik fél által készített rendszerek, például
+saját fejlesztésű szoftverek vagy alternatív hardverek csatlakoztathatóságát.
+\cite{paradox}
 
 A gyártó tipikusan saját fejlesztésű kiegészítő modulokat ajánl a központi
 egység bővítésére, például különböző relévezérlő modulokat, illetve IP-alapú
@@ -143,13 +148,14 @@ eszközkörnyezetből álló okosotthon ökoszisztéma kiépítése.
 Ezzel szemben az úgynevezett ``DIY" kategóriába sorolt modern rendszerek –
 mint amilyen a \textit{Ring Alarm} vagy a \textit{Homey Pro} – tervezésekor
 eleve alapvető követelményként jelent meg a különféle intelligens otthoni
-rendszerekkel való kompatibilitás. Az ilyen eszközök szoftveres architektúrája
-és kommunikációs képességei jelentősen nyitottabbak és modernebbek, ami
-lehetővé teszi számos szabványos protokoll támogatását. Tipikus példák ezekre a
-\textit{Z-Wave, ZigBee, Thread, Matter}, illetve különböző IP-alapú protokollok
-(pl. \textit{MQTT, HTTP, WebSocket}), amelyek mind kifejezetten alkalmasak
-arra, hogy a rendszer egy tágabb funkcionalitással rendelkező okosotthon
-infrastruktúra részeként is megbízhatóan működjön.
+rendszerekkel való kompatibilitás. \cite{homey} Az ilyen eszközök szoftveres
+architektúrája és kommunikációs képességei jelentősen nyitottabbak és
+modernebbek, ami lehetővé teszi számos szabványos protokoll támogatását.
+Tipikus példák ezekre a \textit{Z-Wave, ZigBee, Thread, Matter}, illetve
+különböző IP-alapú protokollok (pl. \textit{MQTT, HTTP, WebSocket}), amelyek
+mind kifejezetten alkalmasak arra, hogy a rendszer egy tágabb funkcionalitással
+rendelkező okosotthon infrastruktúra részeként is megbízhatóan működjön.
+\cite{homey} \cite{ring}
 
 Kiemelkedő példa a \textit{Homey Pro} eszköz, amely funkcionalitásának
 kiterjesztésére már gyárilag támogatja a legkülönbözőbb fizikai és
@@ -177,18 +183,19 @@ lehetősége, illetve a piaci szereplők által alkalmazott, gyakran árnyalt é
 többszintű árazási stratégiai modellek megértése is. A vizsgált rendszerek
 költséghatékonysági szempontból két jól elkülöníthető irányvonalat képviselnek,
 amelyek közötti különbségek az üzleti logika és technológiai filozófia
-mélyrétegeiben is tükröződnek.
+rétegeiben is tükröződnek.
 
-A \emph{DIY kategóriába sorolt megoldások} -- mint például a Ring Alarm vagy
-a Homey Pro -- az úgynevezett „alacsony belépési költség – magas fenntartási
-díj” típusú üzleti modell alapján működnek. Ezeknél a termékeknél a gyártók
-tipikusan olyan hardver- és szoftverarchitektúrát alkalmaznak, amely lehetővé
-teszi, hogy a végfelhasználó viszonylag alacsony egyszeri költséggel hozzájusson
-az alaprendszerhez. Ugyanakkor a rendszer teljes funkcionalitásának eléréséhez
-és az emelt szintű szolgáltatások -- például távoli hozzáférés, eseménytörténet
-felhőalapú tárolása vagy fejlett automatizálási funkciók -- használatához
-rendszerint digitális előfizetési konstrukciókat kell igénybe venni. Ez a
-gyakorlat hosszú távon egy folyamatos, előre kalkulálható, de összegében
+A \emph{DIY kategóriába sorolt megoldások} -- mint például a \textit{Ring Alarm}
+vagy a \textit{Homey Pro} -- az úgynevezett ``alacsony belépési költség – magas
+fenntartási díj'' típusú üzleti modell alapján működnek. \cite{homey-prices}
+\cite{ring-prices} Ezeknél a termékeknél a gyártók tipikusan olyan hardver- és
+szoftverarchitektúrát alkalmaznak, amely lehetővé teszi, hogy a végfelhasználó
+viszonylag alacsony egyszeri költséggel hozzájusson az alaprendszerhez.
+Ugyanakkor a rendszer teljes funkcionalitásának eléréséhez és az emelt szintű
+szolgáltatások -- például távoli hozzáférés, eseménytörténet felhőalapú
+tárolása vagy fejlett automatizálási funkciók -- használatához rendszerint
+digitális előfizetési konstrukciókat kell igénybe venni. \cite{ring-prices}
+Ez a gyakorlat hosszú távon egy folyamatos, előre kalkulálható, de összegében
 jelentős pénzügyi kötelezettséget ró a felhasználóra. A vállalatok ezzel
 párhuzamosan gyakran kínálnak kedvezményes csomagajánlatokat, éves díjfizetési
 kedvezményeket vagy skálázható szolgáltatási szinteket, amelyek lehetővé teszik
@@ -200,12 +207,13 @@ gyártók és forgalmazók általában az egyszeri, magasabb összegű beruház�
 helyszíni telepítést igénylő hardverelemek (például: központi vezérlőegységek,
 tápellátási rendszerek és szabotázsvédett szenzorok) beszerzése, hanem a
 rendszer beüzemeléséhez szükséges szakértelem, amely szintén költségtényező.
-Ugyanakkor ezek a rendszerek -- mivel jellemzően nem tartalmaznak
-internetkapcsolatot, és így nem igényelnek folyamatos szerveroldali támogatást
--- az üzemeltetés során jóval kisebb fenntartási költséggel bírnak. A
-működésükből fakadó alacsony szintű változóköltségek (pl. áramfogyasztás, eseti
-karbantartási díjak) hosszú távon stabil költségstruktúrát eredményeznek, ami
-különösen kedvező intézményi vagy ipari környezetekben.
+\cite{paradox} Ugyanakkor ezek a rendszerek -- mivel jellemzően nem
+tartalmaznak internetkapcsolatot, és így nem igényelnek folyamatos szerveroldali
+támogatást -- az üzemeltetés során jóval kisebb fenntartási költséggel
+bírnak. \cite{paradox} \cite{dsc} A működésükből fakadó alacsony szintű
+változóköltségek (pl. áramfogyasztás, eseti karbantartási díjak) hosszú távon
+stabil költségstruktúrát eredményeznek, ami különösen kedvező intézményi vagy
+ipari környezetekben.
 
 A hosszú távú gazdasági skálázhatóság kérdésében is élesen kirajzolódik a
 két kategória közötti különbség. A \emph{DIY rendszerek} moduláris
@@ -228,11 +236,11 @@ miatt preferált.
 Végezetül, meg kell említeni, hogy az \emph{árképzési stratégiák} tekintetében
 az IoT-alapú DIY rendszerek piacán egyre inkább teret nyer a dinamikus,
 felhasználói aktivitáshoz vagy szolgáltatási szinthez igazított árképzés,
-amely mesterséges intelligencia alapú metrikákra épülhet (például: hány
-eseményt generált a rendszer, mennyi adatot küldött a felhőbe, stb.). A
-hagyományos rendszerek esetében viszont a fix, egyszeri díjazás és a ritkán
-változó szervizdíj maradt a jellemző megközelítés, amely mögött gyakran egy
-viszonteladói hálózat áll stabil kereskedelmi keretrendszerrel.
+amely ``fogyasztás'' alapú metrikákra épülhet (például: hány eseményt generált
+a rendszer, mennyi adatot küldött a felhőbe, stb.). A hagyományos rendszerek
+esetében viszont a fix, egyszeri díjazás és a ritkán változó szervizdíj maradt a
+jellemző megközelítés, amely mögött gyakran egy viszonteladói hálózat áll stabil
+kereskedelmi keretrendszerrel.
 
 \subsection{Piaci jelenlét}
 
@@ -247,6 +255,7 @@ Emiatt új versenytársak új technológiákra építve előnyt szerezhetnek az 
 helyzetben lévő gyártokkal szemben. Az új termékek tervezéséhez megvan az a
 kényelem, hogy nem kell visszafelé kompatibilitással foglalkozni, ellenben a
 több generációs termékek esetében, ahol ez visszaszorító erő lehet a piacon.
+\cite{hw-compat}
 
 A \textit{Paradox} és \textit{DSC} mind régóta a piacon lévő szereplők. A
 \textit{Paradox Magellan} termékcsaládból kiválasztott \textit{MG5050+} a
@@ -267,13 +276,13 @@ figyelni kell arra, hogy a már telepített rendszerekben a központi egység
 cseréje teljes mértékben visszafelé kompatibilis legyen. Nem szabad elvesznie
 funkcionalitásnak, illetve nem szabad megváltoztatni a már használatban lévő
 módszereket, vagy csak olyan mértékben, hogy azzal ne járjon a teljes rendszer
-újratervezésével. A piacon való verseny miatt ez általában nehéz, és nehéz a
-DIY rendszerekkel felvenni a versenyt. Az első termékek ebben a kategóriában
-még csak kizárólagosan vezetékes köttetést támogattak, de manapság már vezeték
-nélkül is tud minden vizsgált rendszer kommunikálni -- felzárkózva a DIY
-rendszerekhez --, ami új funkcionalitás, tehát az egyetlen megkötés a visszafelé
-kompatibilitás jegyében, hogy a vezetékes rendszerekben továbbra is működjön, ne
-csak lecserélje.
+újratervezésével. \cite{hw-compat} A piacon való verseny miatt ez általában
+nehéz, és nehéz a DIY rendszerekkel felvenni a versenyt. Az első termékek
+ebben a kategóriában még csak kizárólagosan vezetékes köttetést támogattak,
+de manapság már vezeték nélkül is tud minden vizsgált rendszer kommunikálni --
+felzárkózva a DIY rendszerekhez --, ami új funkcionalitás, tehát az egyetlen
+megkötés a visszafelé kompatibilitás jegyében, hogy a vezetékes rendszerekben
+továbbra is működjön, ne csak lecserélje.
 
 A DIY rendszerek fiatal piaci jelenlétükből adódóan -- és számomra meglepően
 -- kevésbé szempont a potenciálisan már létező rendszerekkel való integrálása
@@ -291,32 +300,117 @@ központi egység mellett új perifériákat telepítsünk -- a kooperatív műk
 képességének hiánya miatt.
 
 A piaci jelenlét vizsgálata során világossá válik, hogy a hagyományos rendszerek
-gyártói – mint a \textit{Paradox} és a \textit{DSC} – erősen támaszkodnak hosszú
-távon kialakított és optimalizált termékcsaládjaikra, melyeknél a visszafelé
-kompatibilitás biztosítása stratégiai jelentőséggel bír. Ez a hozzáállás
-azonban sokszor gátolja az új technológiák gyors implementálását és a radikális
-innovációk bevezetését. Ezzel szemben a DIY rendszerek előnye a friss, modern
-fejlesztési alapokon nyugvó architektúrájukban rejlik, amely lehetővé teszi
-számukra a gyors reagálást és a korszerű protokollok, interfészek támogatását.
-Ugyanakkor e rendszerek – fiatal korukból és zárt szemléletükből fakadóan –
-gyakran nem képesek a már meglévő, hagyományos rendszerekkel való közvetlen
-együttműködésre. A két megközelítés közötti különbség tehát nem pusztán
-technológiai természetű, hanem a piaci pozicionálás, a célfelhasználói kör és
-a hosszú távú termékfejlesztési stratégia szempontjából is eltérő szemléletet
-tükröz. Ezért a biztonságtechnikai rendszer kiválasztásánál nem elegendő
-csupán a műszaki paramétereket figyelembe venni, hanem szükséges a gyártó
-piaci múltját, jövőorientált stratégiáját, valamint a rendszer integrálhatósági
-lehetőségeit is komplex módon értékelni.
+gyártói -- mint a \textit{Paradox} és a \textit{DSC} -- erősen támaszkodnak
+hosszú távon kialakított és optimalizált termékcsaládjaikra, melyeknél a
+visszafelé kompatibilitás biztosítása stratégiai jelentőséggel bír. Ez a
+hozzáállás azonban sokszor gátolja az új technológiák gyors implementálását
+és a radikális innovációk bevezetését. Ezzel szemben a DIY rendszerek előnye
+a friss, modern fejlesztési alapokon nyugvó architektúrájukban rejlik, amely
+lehetővé teszi számukra a gyors reagálást és a korszerű protokollok, interfészek
+támogatását. Ugyanakkor e rendszerek – fiatal korukból és zárt szemléletükből
+fakadóan – gyakran nem képesek a már meglévő, hagyományos rendszerekkel való
+közvetlen együttműködésre. A két megközelítés közötti különbség tehát nem
+pusztán technológiai természetű, hanem a piaci pozicionálás, a célfelhasználói
+kör és a hosszú távú termékfejlesztési stratégia szempontjából is eltérő
+szemléletet tükröz. Ezért a biztonságtechnikai rendszer kiválasztásánál nem
+elegendő csupán a műszaki paramétereket figyelembe venni, hanem szükséges
+a gyártó piaci múltját, jövőorientált stratégiáját, valamint a rendszer
+integrálhatósági lehetőségeit is komplex módon értékelni.
 
 \subsection{Felhasználói élmény és megbízhatóság}
+\label{kereskedelmi-megbizhatosag}
 
 \paragraph{} Ahogy az előző fejezetben szóba került a visszafelé kompatibilitás
--- ami egy mérnöki és piackutatási kérdés is --, ugyanolyan fontos egy termék
-megalkotásánál a termék megbízhatósága. Ez beleesik egy tágabbban definiálható
-fogalomba, a felhasználói élmény fogalmának egyik paramétereként fogható fel.
+-- melynek fontossága egy mérnöki és gazdasági kérdés is --, ugyanolyan fontos
+egy termék megalkotásánál az eszközök megbízhatósága. Ez beleesik egy tágabbban
+definiálható fogalomba: a felhasználói élmény egyik paramétereként fogható fel.
 
-\subsection{Élettartam és támogatás}
+A hagyományos és DIY rendszerek között jelentős különbség van abban, hogy
+milyen módon interaktálhatóak fehasználói oldalról. A megfigyelt rendszerek
+közül csak a \textit{Homey Pro}-nak nincsen dedikált perifériája ami adott
+funkció működtetésére specializált. Minden másik rendszernél van erre
+megoldás, nevezetesen a \textit{Paradox} és \textit{DSC} központi egységeihez
+vezetékkel vagy vezeték nélkül csatlakoztatható egy fizikai gombokkal ellátott
+vezérlőpanel. \cite{paradox} \cite{dsc} A \textit{SimpliSafe} és \textit{Ring}
+rendszereihez -- ahogy láttuk -- kizárólag vezeték nélküli módon kapható ilyen
+periféria. Az utóbbiak esetében ez nem kötelező eleme a rendszernek, mivel a
+preferált vezérlési mód az egy okostelefonra telepített, házon belül fejlesztett
+alkalmazáson történik belső hálózaton keresztül, vagy felhő alapú integráción
+keresztül egy webes felületen. \cite{ring} \cite{simplisafe} Tehát itt a
+hardveres vezérlőpult csupán kiegészítő, ami a hagyományos rendszerek mintájára
+hasonló kinézettel rendelkező vezérlők. Ezzel láthatóan az a cél, hogy könnyebb
+legyen az olyan végfelhasználók számára adoptálni az új megközelítést, akik egy
+hagyományos rendszert cseréltek DIY rendszerre. Ezt úgy érik el, hogy a korábban
+megismert használati módot (felhasználói élményt) felhasználva vagy imitálva
+tervezik meg az új hardveres perifériákat, amik már ismert szerepeket töltenek
+be. Ezzel a saját kezű telepítés, illetve a vezérlőpanel használata nem követeli
+meg az újratanulást.
 
+Több fejezeten át már említettem a rendszerek kommunikációs megoldásait,
+és hogy azok a rendszer egyes aspektusait hogyan befolyásolják. Itt is meg
+kell említsem, mivel a megbízhatóság és az abból fakadó felhasználói élmény
+szempontjából talán a legkritikusabb aspektus. A szolgáltatás-kimaradás
+vagy meghibásodás a végfelhasználó számára frusztráló, előre nem tervezett
+költséget jelenthet, vagy legrosszabb esetben a rendszer biztonságtechnikai
+szerepe érvénytelenné válhat. A DIY rendszerek, sőt, a legtöbb IoT hub és
+periféria kizárólag vezeték nélkül csatlakozik a hálózathoz. Emiatt az IoT
+eszközök ``onboarding'' élménye (a hardver telepítése után) abból áll, hogy
+valamilyen meghatározott eljárás szerint az eszközt párosítani kell a hozzá
+tartozó IoT hubbal, vagy csatlakoztatni a meglévő otthoni hálózatra. Mivel az
+ilyen perifériák erősen specializált eszközök, nem rendelkeznek  felhasználói
+felülettel, amin ezt el lehet végezni. Az elterjedt megoldás ennek kiváltására
+legtöbb esetben a gyártó által fejlesztett mobilalkalmazás segítségével
+történik, ami a felhasználót végigvezeti az onboarding folyamaton. Az eszköz
+párosítása általában egy nyomógomb megnyomásával, vagy első bekapcsoláskori
+láthatóság útján történik \textit{Bluetooth}-on vagy \textit{WiFi}-n
+keresztül. Esetünkben a \textit{Homey Pro} támogat különböző szenzorok
+telepítését különböző módokon, de a legtöbbre igaz az előbb állítottak. A
+\textit{SimpliSafe} és a \textit{Ring} rendszerei \textit{ZigBee}-t használnak,
+amiből kifolyólag a protokoll hardveres nyomógombok segítségével végzi el a
+párosítás folyamatát. A gyártók mobilalkalmazásai pontosan ezen a folyamaton
+vezetik át a végfelhasználót mindkét esetben. Hagyományos rendszereknél az
+erre vonatkozó szempontok fel sem merülnek, mivel nincsen oboarding folyamat.
+A telepítő előzetes felmérése alapján proramozza fel a rendszert, amivel később
+nincsen dolga a végfelhasználónak. Bár ez rugalmatlan a további bővítéskor vagy
+átkonfiguráláskor, magasabb megbízhatóságot ér el a rendszer a végfelhasználóra
+bízott onboardingnál. Érezhetjük, hogy az említett vezeték nélküli párosítás
+módszere és az azt körbefoglaló folyamat sok ponton hibára tud futni.
+\cite{iot-usability} \cite{iot-onboard} \cite{iot-userfriendly}
+
+\subsection{Összesítés}
+
+\paragraph{} Az elemzett kereskedelmi megoldások alapján jól kirajzolódik
+a ``hagyományos'' és a ``DIY'' rendszerek közötti technológiai és
+filozófiai különbség. Míg az ipari, szakember által telepített rendszerek
+megbízhatóságukkal, zártságukkal és hosszú távú stabilitásukkal tűnnek ki,
+addig a DIY rendszerek rugalmasságot, gyors telepíthetőséget és széleskörű
+integrációs lehetőségeket kínálnak -- gyakran a felhasználói élmény rovására.
+A kutatás során megismert legfontosabb tulajdonságokat, jellemzőket,
+\aref{tab-kereskedelmi-osszesites}. táblázatban összesítettem.
+
+A következőekben olyan rendszer tervezését és mérnöki megalapozását igyekszem
+véghez vinni, amely célul tűzi ki a két kategória előnyeinek ötvözését: egy
+olyan kompromisszumos megoldás kidolgozását, amely a hagyományos rendszerek
+stabilitását és biztonságát a modern DIY rendszerek nyitottságával és
+rugalmasságával igyekszik ötvözni.
+
+\begin{table}[htbp!]
+	\begin{tblr}{
+			width=\textwidth,
+			colspec={r | X[l] | X[l]},
+			hlines,
+			vlines,
+		}
+		\textbf{Szempont}                & \textbf{Hagyományos rendszerek}                                               & \textbf{DIY rendszerek}                                                  \\ \hline
+		\textit{Architektúra}            & Vezetékes, központosított, redundáns, megbízható tápegység, nehezen bővíthető & Vezeték nélküli, mesh hálózat, könnyen bővíthető, de érzékenyebb hibákra \\
+		\textit{Integrációs lehetőségek} & Zárt, dokumentálatlan protokollok, nehéz vagy lehetetlen integráció           & Nyílt szabványok (Z-Wave, ZigBee, MQTT), széleskörű kompatibilitás       \\
+		\textit{Költségek}               & Magas belépési költség, de alacsony fenntartás                                & Alacsony indulóköltség, magas (előfizetéses) fenntartás                  \\
+		\textit{Piaci jelenlét}          & Stabil, sokéves tapasztalat, visszafelé kompatibilitás hangsúlya              & Fiatal, gyors innováció, de nincs visszafelé kompatibilitás              \\
+		\textit{Felhasználói élmény}     & Magas megbízhatóság, kevés hibalehetőség, de kevés rugalmasság                & Kényelmes használat, mobilalkalmazásos onboarding, de sérülékenyebb      \\
+	\end{tblr}
+	\caption{A kereskedelmi rendszerek megismert tulajdonságainak összesítése}
+	\label{tab-kereskedelmi-osszesites}
+\end{table}
 
 \section{Biztonságtechnikai kérdések}
 
