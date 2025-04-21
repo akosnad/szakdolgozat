@@ -5,10 +5,16 @@
 	iparág állapotáról; a már elérhető megoldásokról írni. Szeretném felmérni azok
 	képességeit. Fontosnak tartom, hogy egy ilyen biztonságtechnikai szempontból
 	kritikus rendszer tervezése előtt legyen egy megértésem mások korábbi
-	tapasztalatairól a témakörben. Definiálom a piacon elérhető ``hagyományos'' és
-	``DIY'' rendszerek közötti jellemzőket, és a két kategória közötti különbségek
-	útján járok be különböző kérdéseket. A kutatás eredményeit, az elméleti
-	kérdéseket és a projekt lehetőségeit dokumentálom.
+	tapasztalatairól a témakörben. Definiálom a piacon elérhető ``hagyományos''
+	és ``DIY'' rendszerek közötti jellemzőket, és a két kategória közötti
+	különbségek útján járok be különböző kérdéseket. Továbbá fontos megismerkedem
+	a biztonságtechnika alapjaival, mely egy riasztórendszer tervezéséhez
+	elengedhetetlen tudás. A mechanikai biztonságon belül a detektálás szerepével
+	foglalkozom, és a biztonságtechnikai rendszerek körében a behatolásjelző
+	rendszerek módszereivel ismerkedem. Informatikai biztonság keretében a
+	szoftverfejlesztés biztonsági kérdéseivel foglalkozom, a biztonságos szoftver
+	fejlesztéséhez használatos módszereket keresem meg. A kutatás eredményeit, az
+	elméleti kérdéseket és a projekt lehetőségeit dokumentálom.
 }
 \section{Kereskedelmi megoldások elemzése}
 
@@ -379,20 +385,18 @@ módszere és az azt körbefoglaló folyamat sok ponton hibára tud futni.
 
 \subsection{Összesítés}
 
-\paragraph{} Az elemzett kereskedelmi megoldások alapján jól kirajzolódik
-a ``hagyományos'' és a ``DIY'' rendszerek közötti technológiai és
+\paragraph{} Az elemzett kereskedelmi megoldások alapján jól kirajzolódik a
+``hagyományos'' és a ``DIY'' rendszerek közötti technológiai, gazdasági és
 filozófiai különbség. Míg az ipari, szakember által telepített rendszerek
-megbízhatóságukkal, zártságukkal és hosszú távú stabilitásukkal tűnnek ki,
-addig a DIY rendszerek rugalmasságot, gyors telepíthetőséget és széleskörű
-integrációs lehetőségeket kínálnak -- gyakran a felhasználói élmény rovására.
-A kutatás során megismert legfontosabb tulajdonságokat, jellemzőket,
-\aref{tab-kereskedelmi-osszesites}. táblázatban összesítettem.
-
-A következőekben olyan rendszer tervezését és mérnöki megalapozását igyekszem
-véghez vinni, amely célul tűzi ki a két kategória előnyeinek ötvözését: egy
-olyan kompromisszumos megoldás kidolgozását, amely a hagyományos rendszerek
-stabilitását és biztonságát a modern DIY rendszerek nyitottságával és
-rugalmasságával igyekszik ötvözni.
+megbízhatóságukkal, zártságukkal és hosszú távú stabilitásukkal tűnnek ki, addig
+a DIY rendszerek rugalmasságot, gyors telepíthetőséget és széleskörű integrációs
+lehetőségeket kínálnak -- gyakran a felhasználói élmény rovására. Manapság
+a hagyományos rendszerek jobban rendezkedtek be ipari alkalmazásra, mint egy
+háztartáson belül. A DIY rendszerek átvették az otthoni riasztórendszerek
+körében a népszerűséget nagyrészt a könnyű telepítési folyamatuk és az
+alacsony belépési költségük miatt. A kutatás során megismert legfontosabb
+tulajdonságokat, jellemzőket, \aref{tab-kereskedelmi-osszesites}. táblázatban
+összesítettem.
 
 \begin{table}[htbp!]
 	\begin{tblr}{
@@ -408,13 +412,77 @@ rugalmasságával igyekszik ötvözni.
 		\textit{Piaci jelenlét}          & Stabil, sokéves tapasztalat, visszafelé kompatibilitás hangsúlya              & Fiatal, gyors innováció, de nincs visszafelé kompatibilitás              \\
 		\textit{Felhasználói élmény}     & Magas megbízhatóság, kevés hibalehetőség, de kevés rugalmasság                & Kényelmes használat, mobilalkalmazásos onboarding, de sérülékenyebb      \\
 	\end{tblr}
-	\caption{A kereskedelmi rendszerek megismert tulajdonságainak összesítése}
+	\caption{A kereskedelmi rendszerek megismert tulajdonságainak felületes összesítése}
 	\label{tab-kereskedelmi-osszesites}
 \end{table}
 
+A következőekben olyan rendszer tervezését és mérnöki megalapozását igyekszem
+véghez vinni, amely célul tűzi ki a két kategória előnyeinek ötvözését: egy
+olyan kompromisszumos megoldás kidolgozását, amely a hagyományos rendszerek
+stabilitását és biztonságát a modern DIY rendszerek nyitottságával és
+rugalmasságával igyekszik ötvözni.
+
 \section{Biztonságtechnikai kérdések}
 
+\paragraph{} Egy riasztórendszer megalkotásához elengedhetetlen a
+tervezőnek ismermie a biztonságtechnika alapjait, illetve tisztában lennie a
+szoftvertervezés és fejlesztés kockázataival, biztonságcentrikus módszereivel.
+Ebben az alfejezetben ismertetem azokat a fogalmakat, definíciókat és elméleti
+megfontolásokat amelyek a saját rendszer tervezéséhez szükséges ismeretek.
+
 \subsection{Mechnanikai biztonság}
+
+\paragraph{} A biztonságtechnikai rendszerek számos célt szolgálnak, számos
+módszert és számos technológiát használnak. A biztonságtechnika általános
+célja \textsl{,,a tulajdon és az emberek biztonságának védelme különböző
+	veszélyforrások ellen. Ezek a kockázatok lehetnek számosféle veszélyforrásból
+	eredők pl.: a bűnözés, a terrorizmus, a természeti katasztrófa és különféle
+	technikai hibák.''}\cite{bizt-rendszerek} Az ilyen kockázatok elleni védelmet
+különböző fizikai védelmi funkciókon át tudjuk elérni. Ezeket a funkciókat három
+kategóriába tudjuk sorolni:
+
+\begin{itemize}
+	\item detektálás,
+	\item késleltetés és
+	\item reagálás.
+\end{itemize}
+
+A detektálás az engedély nélküli behatoló jelenlétéről ad tudomást az érintett
+feleknek, illetve a behatoló fél számára ad visszajelzést az elrettentés végett.
+A késleltetés még a behatolás előtt tölti be szerepét, miszerint csupán a
+bejutás idejét növeli meg például egy több zárral ellátott ajtóval. A reagálás
+funkcióját megelőzi az előző kettő. Reagálás során az érintett felek vagy a
+hatóságok intézkedése történik. \cite{fiz-vedelem}
+
+Ezeket a funkciókat a biztonságtechnikai rendszerek különböző módokon érik el.
+Ennek konkretizálásához a rendszereket az alábbi kategóriákba soroljuk be:
+\cite{bizt-rendszerek}
+\begin{itemize}
+	\item kamerarendszerek,
+	\item behatolásjelző rendszerek,
+	\item távfelügyeleti rendszerek,
+	\item tűz- és füstjelző rendszerek és
+	\item beléptető rendszerek.
+\end{itemize}
+
+Az előzőleg látott rendszereket -- és a saját rendszerünk szerepét is -- a
+detektálás funkciójába és a behatolásjelző rendszerek kategóriájába tudjuk
+besorolni. A dolgozat során ezen a speciális biztonságtechnikai funkción belül
+és biztonságtechnikai rendszerek körén belüli megoldásokban gondolkodunk.
+
+\paragraph{} A behatolásjelző rendszerek alapvető feladata, hogy \textsl{``[...]
+függetlenül képesek legyenek nem csak a [behatolást észelni egy] adott
+ponton vagy bejárati úton, hanem bármely mozgást [észleljenek] a megfigyelt
+területen.''} \cite{bizt-rendszerek} A detektálás során a rendszer a
+behatolásról vagy mozgásról különböző módon gyűjt információt. Ezt a
+megvalósításban szenzorokkal teszi, nevezetesen: PIR mozgásérzékelők, ajtó-,
+ablak nyitásérzékelők, ablak-törésérzékelők. A szenzor által kiváltott behatolás
+érzékelésekor a rendszer riasztja az érintett feleket a megfelelő kommunikációs
+csatornán. Hagyományosan a rendszer tartalmaz egy szirénát, ami a behatoló
+elrettentésének funkcióját tölti be. Ez gyakran elegendő ahhoz, hogy elriassza
+a behatolót, amivel a későbbi behatolásra tett kísérleteket megelőzheti,
+illetve csökkentheti a behatolás során okozott vagyoni és személyi károkat.
+\cite{bizt-rendszerek}
 
 \subsection{Informatikai biztonság}
 
