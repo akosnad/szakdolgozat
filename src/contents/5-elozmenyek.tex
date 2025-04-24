@@ -613,13 +613,16 @@ kényelmet a biztonság elé helyezni.
 hiszen minden valaha létrejött szoftver életciklusában van emberi tényező. Az
 emberi tényező hozzájárul a szoftver helytelen működéséhez, az abban keletkező
 hibákhoz. A hibák akár sebezhetőséget is tudnak magukkal hordozni, melyek
-kihasználásával harmadik fél számára adhatnak hozzáférést a rendszerhez.
-A sebezhetőségek túlnyomórészt helytelen memóriakezelésből származnak --
-túlcsordulás, use-after-free, nem inicializált memória. \cite{software-vuln}
-Ezek elkerülése végett be kell vezetni a helyesség ellenőrzésére alkalmas
-eszközöket, vagy ha lehet, az ezt megelőző módszereket alkalmazni. Ez lehet
-a szoftver tervezés-fejlesztés-validálás életciklusban változtatás, vagy a
-fejlesztői környezetben.
-
+kihasználásával harmadik fél számára adhatnak hozzáférést a rendszerhez. A
+Microsoft nemrég egy felmérést végzett a saját termékein, melyben a szofvteres
+sebezhetőségekeket kiváltó okokat kereste. Az eremények magukért beszélnek:
+a sebezhetőségekre kiadott biztonsági javítások $70 \%$-a memóriakezelési
+hibákból származott a megállapításuk szerint. \cite{ms-rust} \cite{ms-vuln-70}
+A sebezhetőségek sok forrásból keletkezhetnek, de túlnyomórészt helytelen
+memóriakezelésből származnak -- túlcsordulás, use-after-free, nem inicializált
+memória. \cite{software-vuln} Ezek elkerülése végett be kell vezetni a helyesség
+ellenőrzésére alkalmas eszközöket, vagy ha lehet, az ezt megelőző módszereket
+alkalmazni. Ez lehet a szoftver tervezés-fejlesztés-validálás életciklusban
+változtatás, vagy a fejlesztői környezetben.
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
