@@ -121,7 +121,7 @@
 
 % Kódrészletek
 \usepackage{listings}
-\usepackage{sourcecodepro} % egy jó betűtípus
+% \usepackage{sourcecodepro} % egy jó betűtípus
 \lstset{captionpos=b, numberbychapter=false, basicstyle=\ttfamily, showstringspaces=false, columns=fullflexible}
 
 % Kódrészletek magyar stílusú számozása
@@ -243,6 +243,12 @@
 % karakterszám exportálása
 \usepackage{moreverb}
 \immediate\write18{texcount -char -tex -merge -sum ./\jobname.tex > ./build/charcount.tex}
+
+% syntax highlighthoz
+\usepackage{minted}
+\setminted{style=colorful,fontsize=\footnotesize,breaklines=true}
+
+%TC:envir minted [] other
 
 % ------------- Dokumentum legenerálása -----------------
 \begin{document}

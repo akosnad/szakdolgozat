@@ -182,6 +182,7 @@ célhardverekhez tartom jobban igazodónak, nem magas szintű IoT-barát
 megoldásoknak.
 
 \subsection{Rust nyelv és környezet}
+\label{rust-env}
 
 \paragraph{} A Rust nyelv ötlete egy Mozilla-nál dolgozó fejlesztő fejéből
 pattant ki, amikor egy liftbe beszállt és az elromlott, hibás szoftver miatt.
@@ -323,6 +324,7 @@ implementálásakor, amivel potenciálisan azonnal a flash memóriába lehet maj
 framework; előre tervezés szempontjából hasznos tudásnak tartom.
 
 \subsection{Home Assistant okosotthon}
+\label{hass}
 
 \paragraph{} A Home Assistant egy nyílt platform, otthon-automatizációs
 célokra. Egy központi, egységes felületet ad a felhasználó számára, ahol
@@ -351,8 +353,9 @@ szeretnénk irányítani. A szoftver definiálja az eszköz (device) fogalmát;
 ami szintén egy entitások csoportosítása, de azt nem a felhasználó, hanem a
 gyártó/megalkotó határozza meg -- például egy IP kamera, ahol van egy kamera
 entitás, és egy nappali és éjszakai mód között váltó gomb. Vagy vegyünk egy okos
-kapu vezérlőt, ahol két mód elérhető: a kapu két szárnyát egyszerre nyitó gomb,
-csak az egyik szárnyat nyitó gomb, és akár egy állapot visszajelző szenzor.
+kapu vezérlőt, ahol az entitások a következők: a kapu két szárnyát egyszerre
+nyitó gomb, csak az egyik szárnyat nyitó gomb, és akár egy állapot visszajelző
+szenzor.
 
 Az entitásokat a felhasználó eléri a Home Assistant webes felületén (frontend),
 amiben azokra automatizmusokat is lehet létrehozni. Egy automatizmus három
@@ -377,22 +380,26 @@ ha nincs mozgás legalább 10 percen át, akkor kapcsolódjon le a lámpa.
 
 Az MQTT egy első osztályú integráció a Home Assistantban. Az MQTT minden QoS
 szintjét támogatja, illetve a többi integrációhoz képest sokkal általánosabb
-interfészt ad. Ez kimagaslóan jobb élményt ad a végfelhasználó és a fejlesztő
-számára is. MQTT-n keresztül lehetőség van entitások és eszközök telepítésére
-manuális konfiguráció vagy az úgynevezett ``MQTT-discovery'' segítségével.
-Mindkét esetben az eszközöknek és entitásoknak van egy deklaratív leíró sémája,
-ami tartalmaz meta-adatokat az azok működtetésére. Manuális konfiguráció esetén
-ezt a Home Assistantban YAML formátumban kell megadni, autodiscovery során
-pedig egy előre meghatározott topic-on kell küldeni JSON formátumban a rendszer
-felé. Látható, hogy az utóbbi esetben az azt támogató eszköz végfelhasználói
-onbarding élménye sokkal kényelmeseb. Például, az eszköz első indítása után
-az autodiscovery üzenet küldésével a Home Assistant frontend felületén azonnal
-látni fog a felhasználó egy jóváhagyandó üzenetet, hogy az készen áll a
-használatra. Jóváhagyás után a meghirdetett entitások importálásra kerülnek a
-Home Assistantba. \cite{hass-mqtt} Célom úgy megvalósítani a saját rendszert,
-hogy az alapból támogassa az autodiscovery-t. Így \aref{kereskedelmi}.
-fejezetben megismert DIY rendszereknél is potenciálisan jobb élményt tudna
-nyújtani, hiszen a kommunikáció vezetékes médiumon történne. Ennek realitását
+interfészt ad. Ez kimagaslóan jobb élményt ad a végfelhasználó számára,
+mert egységes  és konzisztens marad a frontend. A fejlesztő számára is jobb
+élmény, mert az intgrációt így nem szükséges a Home Assistant forráskódján át
+implementálni Pythonban. MQTT-n keresztül lehetőség van entitások és eszközök
+telepítésére manuális konfigurációval vagy az úgynevezett ``MQTT-discovery''
+segítségével. Mindkét esetben az eszközöknek és entitásoknak van egy deklaratív
+leíró sémája, ami tartalmaz meta-adatokat és leírást azok működtetésére.
+Manuális konfiguráció esetén ezt a Home Assistantban YAML formátumban kell
+megadni, autodiscovery során pedig egy előre meghatározott MQTT topic-on kell
+küldeni JSON formátumban a rendszer felé. Látható, hogy az utóbbi esetben
+az azt támogató eszköz végfelhasználói onbarding élménye sokkal kényelmeseb.
+Például, az eszköz első indítása után az autodiscovery üzenet küldésével a Home
+Assistant frontend felületén azonnal látni fog a felhasználó egy jóváhagyandó
+üzenetet, hogy az készen áll a használatra. Jóváhagyás után a meghirdetett
+entitások importálásra kerülnek a Home Assistantba. \cite{hass-mqtt} Célom úgy
+megvalósítani a saját rendszert, hogy az alapból támogassa az autodiscovery-t.
+Így \aref{kereskedelmi}. fejezetben megismert DIY rendszereknél is potenciálisan
+jobb élményt tudna nyújtani, hiszen a kommunikáció vezetékes médiumon történne,
+ahol az Ethernet csatlakoztatásával azonnal a hálózatra kerül az eszköz. Ez
+elméletben kényelmesebb, mint például a WiFi konfigurációja. Ennek realitását
 szintén a gyakorlatban fogjuk tudni megállapítani.
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez

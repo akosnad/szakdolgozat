@@ -16,6 +16,59 @@
 }
 
 \section{Hardver}
+\label{hardware}
+
+\paragraph{} A megvalósítást a hardver megépítésével kezdtem. Legelőször a
+tápellátást helyeztem üzembe. Egy 12 voltos akkumulátort és hozzá egy töltés
+vezérlőt szereztem, melynek kimenetére egy buck-boost átalakító modult
+helyeztem. Így az akkumulátor feszültségét $3,3\ V$-ra tudtam illeszteni,
+az ESP32 számára. Ezután a fejlesztőpanel megfelelő lábaira kötöttem a
+perifériákat. A firmware fejlesztésének idejéig a PIR szenzorok helyett egyszerű
+nyomógombokat használtam. Ezzel könnyedén tudtam szimulálni a mozgás észlelését.
+Hasonlóan a sziréna kimenete helyett először egy LED-et hajtottam meg a
+vonallal, természetesen egy ellenálláson keresztül.
+
+\Aref{esp}. fejezetben megismert beépített RMII interfészt szerettem volna
+használni az Ethernet perifériához, melyet nem sikerült működésre bírni a
+tesztüzem során. A modul egy olcsó Wiznet IP101GRI interfészt használ, bár
+nem találtam hozzá hivatalos datasheet-et, csak az IP101 meghajtó chipről.
+\cite{ip101} A hiba forrását próbáltam több úton kideríteni, de sajnos nem
+találtam meg. Ellenőriztem a csatlakozások helyességét -- rendben voltak,
+a szoftveres használatot próbáltam újraimplementálni példák alapján --
+eredménytelenül, illetve másik gyártó által adott példaprogram sem működött.
+\cite{ip101-example} Ezzel arra tudtam következtetni, hogy maga az Ethernet
+vezérlővel volt probléma, így más utat kellett, hogy válasszak. Szerencsére a
+periféria az RMII interfészen kívül támogatott SPI buszon való kommunikációt
+is, úgyhogy ezzel próbálkoztam -- sikeresen. Viszont a nehézség itt az volt,
+hogy az sajátos protokollon kommunikált, melyhez szintén nem találtam sem
+drivert, sem annak működéséről dokumentációt. Azt a döntést hoztam, hogy a végső
+megvalósításban egy új, kizárólag SPI interfészt támogató perifériát használok,
+melyhez beépített támogatás van az ESP-IDF fejlesztőkörnyezetünkben. A Wiznet
+W5500 chip ezeknek megfelel és az ehhez választott perifériám ezen a chipen
+alapul. Innentől kedzve ezzel a megoldással dolgoztam. \cite{w5500-datasheet}
+
+Miután a szoftvert sikerült arra a szintre hozni, hogy a perifériákkal tudott
+a központi egységem kommunikálni, a rendszert elhelyeztem tesztüzem jelleggel
+az otthonomban, ahol onnantól kezdve távolról tudtam frissíteni a firmware-t
+-- melynek működéséről \aref{firmware}. fejezetben számolok be. Az átmenetileg
+elhelyezett nyomógombokat és LED-et eltávolítottam, és azokat a valós PIR
+szenzorokra és a szirénára kötöttem. Otthonomban ezelőtt korábban volt egy
+riasztórendszer telepítve, így abból újra fel tudtam használni ezeket a
+perifériákat. Az így kapott végleges hardveres bekötést \aref{diag:hardware}.
+ábrán rajzoltam le. A központi egység egy fém szerelődobozban került
+elhelyezésre, ahonnan minden vezeték a falon keresztül jut el a perifériákhoz,
+illetve a tápellátás sem könnyedén megszüntethető -- bár itt az elismerés az
+előző rendszer telepítőjét illeti, nem nyúltam hozzá a kábelezéshez, mivel
+\aref{bizt-kerd}. fejezet mechanikai biztonsági kérdései szerint megfelelőnek
+találtam. Első beszereléskor a tápellátás megszűntetésével kipróbáltam, hogy a
+rendszer jól működik-e önerőből -- valóban, elegendő volt az akkumulátor az új
+központi egység és a telepített perifériák meghajtásához.
+
+Reflektálva \aref{feladat}. fejezetben elvártakra, a rendszer hardveres
+felépítését -- apró korrigálás után -- sikeresen megalkottam. \Aref{bizt-kerd}.
+fejezetben definiált rendszer modelljére illeszkedik, annak biztonsági kérdéseit
+betartja. Ezek után a szoftverre koncentrálok; a riasztórendszer logikáját
+implementálom, majd az integrációkat.
 
 \begin{figure}[htbp!]
 	\ttfamily
@@ -26,7 +79,510 @@
 \end{figure}
 
 \section{Firmware}
+\label{firmware}
+
+A firmware forráskódját GitHub-on tettem közzé, mely az alábbi címen érhető el:
+\\
+\extlink{https://github.com/akosnad/rusty-esp-alarm}{akosnad/rusty-esp-alarm}
+
+\paragraph{} A szoftver fejlesztése előtt a fejlesztői környezetet alakítottam
+ki. A Rust beépített csomagkezelőjével (\textit{cargo}) \cite{cargo} létrehoztam
+az \textit{esp-idf-template} \cite{esp-idf-template} sablon alapján a
+mappastruktúrát. A sablonban előre vannak konfigurálva a környezethez bizonyos
+szükséges és kényelmi beállítások. Ezek közül megemlítendő:
+
+\begin{itemize}
+	\item Az \textit{esp-idf-svc} könyvtár függőségként fel van véve a projekthez
+	      a \verb|Cargo.toml| leíró fájlban.
+	      Ez a könyvtár tartalmazza \aref{esp}. és \ref{rust-env}. fejezetben
+	      látott ESP-IDF framework Rust oldali alacsony és magas szintű API-jait.
+	\item A Rust fordító és linker optimizációs szintje ``s'' értékre van állítva, ami az eredmény
+	      bináris méretének csökkentésére helyezi a hangsúlyt.
+	\item A framework által elvárt egyéb fordító és linker beállítások alkalmazva vannak
+	      a\\ \verb|.cargo/config.toml| fájlban.
+	\item Az \verb|sdkconfig.defaults| fájlban az ESP-IDF framework beállításai találhatóak,
+	      ehhez ésszerű alapértelmezéseket állít be.
+	\item A szokásos ``hello world'' példaprogramot tartalmazza a \verb|main.rs| fő forrásfájl.
+\end{itemize}
+
+Ezek után nekiláttam a perifériák vezérlésének implementálásához. A \verb|main|
+függvény valahány utasítása az a perifériák inicializálását végzi, utána az
+egyes feladatkörök elindítása több szálon (thread). A legnagyobb kihívás
+itt az ethernet vezérlő működésre bírása volt. Ahogy \aref{hardware}. fejezetben
+is említettem, végül a Wiznet W5500 típusú SPI interfész alapú chip vezérlését
+kellett implelentáljam. A fizikai réteg inicializálása egyszerűen történik, mely
+így néz ki a forráskódban:
+
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/main.rs\#L103}{main.rs}
+\begin{minted}[linenos,firstnumber=103]{rust}
+let eth = Box::leak(Box::new(esp_idf_svc::eth::EspEth::wrap(
+    esp_idf_svc::eth::EthDriver::new_spi(
+        SpiDriver::new(
+            peripherals.spi2,
+            pins.gpio18,
+            pins.gpio19,
+            Some(pins.gpio23),
+            &SpiDriverConfig::new().dma(Dma::Auto(4096)),
+        )?,
+        pins.gpio26,
+        Some(pins.gpio5),
+        Some(pins.gpio33),
+        esp_idf_svc::eth::SpiEthChipset::W5500,
+        20.MHz().into(),
+        Some(&[0x02, 0x00, 0x00, 0xfc, 0x18, 0x01]),
+        None,
+        sysloop.clone(),
+    )?,
+)?));
+\end{minted}
+
+Először egy \mintinline{rust}/SpiDriver/ -t hozok létre, ahol megadom, hogy
+milyen kivezetések felelnek meg az SCLK, MISO, MOSI vezetékeknek, illetve
+bekonfigurálom, hogy az interfész használjon egy automatikusan kiosztott DMA
+csatornát maximum 4096 szavas puffermérettel. A driver azonnal átadásra kerül az
+\mintinline{rust}/EthDriver/ inicializálásához, hiszen más eszköz nincsen az SPI
+buszon. Így a forráskódban sincs hozzáférés ezentúl a nyers SPI buszhoz, hanem
+azt csak a W5500 driver fogja tudni használni. A busz driveren kívül megadom a
+maradék W5500 chiphez specifikus kivezetések pin beosztását, a chip típusát, az
+SPI buszon üzemeltetett órajel frekvenciáját, illetve egy beégetett MAC címet.
+\cite{esp-idf-svc} Így egy szépen enkapszulált \mintinline{rust}/eth/ változónk
+van, mely reprezentálja az Ethernet interfészünket. Ezt a futás során később
+átadom a hálózat kezelésére lértehozott modulnak:
+
+\begin{minted}[linenos,firstnumber=216]{rust}
+// Network stack
+network::init(eth, sysloop.clone(), timer, status_tx.clone(), &mut tasks)?;
+\end{minted}
+
+A \mintinline{rust}/network/ modulban a hálózat teljeskörű kezelését az \mintinline{rust}/eth_task/ függvény végzi:
+
+%TC:ignore
+% texcountnak nem tetszik ez a minted env, hibát dob...
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/network.rs\#L60}{network.rs}
+\begin{minted}[linenos,firstnumber=60]{rust}
+async fn eth_task<T>(
+	mut eth: AsyncEth<&mut EspEth<'_, T>>,
+	status_tx: mpsc::Sender<StatusEvent>,
+) -> ! {
+	loop {
+		// ...
+\end{minted}
+%TC:endignore
+A logikája a következő lépésekből áll:
+\begin{enumerate}
+	\item A fizikai link kezelése: várakozás amíg nincs link, illetve annak megszűnésekor visszatérés ide
+	\item IP réteg kezelése: várakozás amíg a DHCP-n keresztüli konfiguráció megtörténik
+	\item MQTT kliens inicializálása, elindítása konkurrensen
+\end{enumerate}
+
+Láthatjuk, hogy a függvény az \mintinline{rust}/async/ kulcsszóval van
+ellátva, és egyes függvényhívások az \mintinline{rust}/.await/ operátor postfix
+notációval vannak írva. Rustban így lehet kooperatív többszálú programozást
+végezni. Igyekeztem ennek támogatását kihasználni az \textit{esp-idf-svc}
+könyvtárban. A legtöbb műveletből létezik blokkoló és nem blokkoló (async)
+változat. Az aszinkron megközelítés effektívebb tud lenni egy ilyen rendszernél,
+hiszen a kevés processzor erőforrást ki kell tudni minden pillanatban
+kihasználni -- a blokkoló műveletre várakozás helyett más feladatot futtatunk.
+A preemptív megközelítés is működik, ahol fix időbeosztás van a futás jogára,
+bár úgy gondolom egy ilyen rendszernél a teljes kontroll jobb ha nálunk van,
+hiszen a sűrű kontextusváltás is befolyásolhatja a teljesítményt kevés erőforrás
+mellett. Ezt az állításomat nem ellenőriztem a gyakorlatban, csupán így
+közelítettem meg az implementációt.
+
+Az MQTT kliens működését az \mintinline{rust}/mqtt_task/ és az utána következő segédfüggvények végzik.
+A fő eseményfeldolgozó ciklus így néz ki:
+
+%TC: ignore
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/network.rs\#L136}{network.rs}
+\begin{minted}[linenos,firstnumber=136]{rust}
+fn mqtt_task(
+    status_tx: mpsc::Sender<StatusEvent>,
+    mqtt_client_config: MqttClientConfiguration<'_>,
+) -> anyhow::Result<()> {
+    info!("Starting MQTT...");
+    let (client, mut connection) =
+        EspMqttClient::new_with_conn(MQTT_ENDPOINT, &mqtt_client_config)?;
+    let mut client = Some(client);
+    let mut ota = None;
+
+    while let Some(msg) = connection.next() {
+        match msg {
+			Err(e) => /* ... */,
+			Ok(msg) => {
+				// ...
+\end{minted}
+%TC: endignore
+
+Az \mintinline{rust}/msg/ változó az MQTT kliens fogadott eseményeit
+fogja tartalmazni, ami lehet a csatlakozás esemény, lecsatlakozás esemény,
+feliratkozott topic-ra érkezett üzenet. A \mintinline{rust}/handle_mqt_message/
+függvény kezeli a beérkezett üzeneteket feliratkozott topic-ra. Az eszköz
+lényegében egyetlen dologra kíváncsi: a firmware frissítésre -- Over the
+Air Update (OTA). Ezt egy erre dedikált MQTT topic-on tudja megkapni, az új
+firmware tartalmát ide lehet publikálni bináris formátumban. Ennek a kezelése a
+legbonyolultabb az egész firmware kódjában -- nem is az alapfeladat része, így
+csak egy kivonatát mutatom itt be:
+
+%TC: ignore
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/network.rs\#L222}{network.rs}
+\begin{minted}{rust}
+fn handle_ota_message(msg: MessageImpl, ota: &mut Option<OtaUpdate>) -> anyhow::Result<()> {
+    let data = msg.data();
+    if let Some(mut in_progress_ota) = ota.take() {
+        match msg.details() {
+            Details::InitialChunk(_) => {
+			    // hiba -- folyamatban lévő OTA közben érkezett egy újabb darabolt folyam első szelete
+                // ...
+            }
+            Details::SubsequentChunk(SubsequentChunkData {
+                current_data_offset,
+                total_data_size,
+            }) => {
+                // tovább írás a flash memóriára
+                // ...
+            }
+            Details::Complete => {
+                // ekkor a teljes új firmware ki van írva az inaktív partícióra,
+                // újraindítjuk a rendszert, erre átváltva
+                // ...
+            }
+        }
+    } else {
+        // OTA megkezdése
+        // a flash memórián megkeressük az inaktív partíciót, elkezdünk arra írni
+        // ...
+    }
+}
+\end{minted}
+%TC: endignore
+
+Miután sikeresen tudtam az MQTT brokerrel kapcsolatot létesíteni, illetve a
+perifériákkal való kapcsolat is működött, áttértem a riasztórendszer logikájának
+implementálására. A logika elvét először \aref{diag:alarm-statemachine}. ábrán rajzoltam le, majd
+egy új modulban hoztam létre az alábbi adatstruktúrákat:
+
+\begin{figure}[htbp!]
+	\ttfamily
+	{\scriptsize \includesvg[width=\columnwidth]{images/statemachine.drawio.svg} }
+	\rmfamily
+	\caption{A firmware belső állapotgép-modellje}
+	\label{diag:alarm-statemachine}
+\end{figure}
+
+%TC:ignore
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/alarm.rs\#L8}{alarm.rs}
+\begin{minted}[linenos,firstnumber=8]{rust}
+#[derive(Debug)]
+pub enum AlarmEvent {
+    MotionDetected(HAEntity),
+    MotionCleared(HAEntity),
+    AlarmStateChanged((HAEntity, AlarmState)),
+}
+
+#[derive(Clone, PartialEq, Debug)]
+pub enum AlarmState {
+    Disarmed,
+    Arming(Instant),
+    Armed(Instant),
+    Pending(Instant),
+    Triggered,
+}
+
+#[derive(Clone, PartialEq)]
+pub enum AlarmCommand {
+    Arm,
+    ArmInstantly,
+    Disarm,
+    ManualTrigger,
+    Untrigger,
+}
+\end{minted}
+%TC:endignore
+Az \mintinline{rust}/AlarmEvent/ a rendszer által kiváltott események
+közzétételéért felel. Az \mintinline{rust}/AlarmState/ az állapotgép belső
+állapotát képviseli. Végül, az \mintinline{rust}/AlarmCommand/ a felhasználó
+számára elérhető műveletek variánsai (állapotátmenetek). A control flow pedig
+nagyvonalakban így néz ki:
+
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/alarm.rs\#L42}{alarm.rs}
+\begin{minted}{rust}
+pub fn alarm_task(
+	queue: VecDeque<AlarmEvent>,
+	motion_sensors: Vec<AlarmMotionEntity>,
+	command_rx: Receiver<AlarmCommand>,
+	// ...
+) -> ! {
+	let mut alarm_state = AlarmState::Disarmed;
+
+	const ARMING_TIMEOUT: Duration = Duration::from_secs(90);
+	const PENDING_TIMEOUT: Duration = Duration::from_secs(30);
+
+	loop {
+		let mut motion_detected = false;
+		for s in motion_sensors.iter_mut() {
+			let sensor_motion = s.pin_driver.is_high();
+			if sensor_motion = s.motion {
+				continue;
+			}
+
+			s.motion = motion;
+			if motion {
+				motion_detected = true;
+				queue.push_back(AlarmEvent::MotionDetected(s.entity));
+			}
+		}
+
+		let last_state = alarm_state.clone();
+
+		match command_rx.try_recv() {
+			Ok(AlarmCommand::Arm) => {
+				if alarm_state == AlarmState::Disarmed {
+					alarm_state = AlarmState::Arming(Instant::now());
+				}
+			}
+			Ok(AlarmCommand::ArmInstantly) => {
+				if alarm_state == AlarmState::Disarmed {
+					alarm_state = AlarmState::Armed(Instant::now());
+				}
+			}
+			Ok(AlarmCommand::Disarm) => {
+				alarm_state = AlarmState::Disarmed;
+			}
+			Ok(AlarmCommand::ManualTrigger) => {
+				if let AlarmState::Armed(_) = alarm_state {
+					alarm_state == AlarmState::Triggered;
+				}
+			}
+			Ok(AlarmCommand::Untrigger) => match alarm_state {
+				AlarmState::Triggered | AlarmState::Pending(_) => {
+					alarm_state = AlarmState::Armed(Instant::now());
+				}
+				_ => {}
+			}
+			Err(e) => {
+				// ...
+			}
+		}
+
+		match alarm_state {
+			AlarmState::Disarmed = >{}
+			AlarmState::Arming(start) => {
+				if start.elapsed() >= ARMING_TIMEOUT {
+					alarm_state = AlarmState::Armed(Instant::now());
+				}
+			}
+			AlarmState::Armed(_) => {
+				if motion_detected {
+					alarm_state = AlarmState::Pending(Instant::now());
+				}
+			}
+			AlarmState::Pending(start) => {
+				if start.elapsed() >= PENDING_TIMEOUT {
+					alarm_state = AlarmState::Triggered;
+				}
+			}
+			AlarmState::Triggered => {
+				siren_pin.set_low();
+			}
+		}
+
+		if last_state != alarm_state {
+			if last_state == AlarmState::Triggered {
+				siren_pin.set_high();
+			}
+
+			queue.push_back(AlarmEvent::AlarmStateChanged((
+				alarm_entity.clone(),
+				alarm_state.clone(),
+			)));
+		}
+	}
+}
+\end{minted}
+
+A kód teszteléséhez először a parancsokat egyszerű MQTT üzenetek segítségével
+tudtam küldeni az központi egység felé. Egy hét tesztelés után úgy ítéltem meg,
+hogy az állapotgép implementációja helyesen működött. \Aref{feladat}. fejezetben
+megfogalmazott alapfeladatot ezennel a rendszer teljesíteni tudja -- kivéve
+az okosotthon integrációt. \Aref{bizt-kerd}. fejezet szerinti behatolásjelzés
+funkcióját betölti. Ebben az állapotban a rendszer még kényelmetlen volt
+a rendes használatra, hiszen semmilyen kezelőfelületet nem létesítettem. A
+következő fejezetben a Home Assistant integráció fejlesztését dokumentálom, ami
+a feladat maradék részét meg fogja oldani. Ezután fogunk tudni valós tesztelést
+végezni.
 
 \section{Integráció}
+
+\paragraph{} \Aref{hass}. fejezet írása során megismerkedtem a Home Assistant
+architektúrájával, és az MQTT integrációs lehetőségeiről. Eldöntöttem, hogy az
+autodiscovery használatával fogom megvalósítani az integrációt. Ehhez először
+a firmware-ben ki kellett alakítanom adatstruktúrákat, amik segítenek a Home
+Assistant fogalmait absztrahálni. A forráskódban ezek a segédobjektumok a
+\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/ha_types/src/lib.rs}{ha\_types/src/lib.rs}
+fájlban találhatóak.
+
+Ezeket felhasználva készítettem el az MQTT csatornán a valós kommunikáció
+logikáját. Az inicializáció a következőképpen néz ki:
+
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/scheduler.rs\#L113}{scheduler.rs}
+\begin{minted}[linenos,firstnumber=113]{rust}
+fn init_mqtt(
+    client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
+    entities: &[HAEntity],
+) -> anyhow::Result<()> {
+    const AVAILABILITY_TOPIC: &str = env!("ESP_AVAILABILITY_TOPIC");
+    const OTA_TOPIC: &str = env!("ESP_OTA_TOPIC");
+
+    // send entity config messages
+    for entity in entities.iter() {
+        let entity = HAEntity {
+            availability: Some(HADeviceAvailability {
+                payload_available: Some("online".to_string()),
+                payload_not_available: Some("offline".to_string()),
+                topic: AVAILABILITY_TOPIC.to_string(),
+                value_template: None,
+            }),
+            ..entity.clone()
+        };
+        let topic = format!(
+            "{}/{}/{}/config",
+            "homeassistant", entity.variant, entity.unique_id
+        );
+        let entity_out: HAEntityOut = entity.into();
+        let payload = serde_json::to_string(&entity_out).unwrap();
+        client.publish(&topic, QoS::AtLeastOnce, true, payload.as_bytes())?;
+
+        if let Some(command_topic) = entity_out.command_topic {
+            client.subscribe(&command_topic, QoS::ExactlyOnce)?;
+        }
+    }
+
+    // birth message
+    client.publish(AVAILABILITY_TOPIC, QoS::AtLeastOnce, true, b"online")?;
+
+    // subscribe to ota
+    client.subscribe(OTA_TOPIC, QoS::ExactlyOnce)?;
+
+    Ok(())
+}
+\end{minted}
+
+Lényegében három dolog történik:
+\begin{enumerate}
+	\item A riasztórendszer entitásainak konfigurációját egyesével legeneráljuk
+	      (alarm panel és mozgásérzékelők) a segéd struktúrákkal, majd JSON formátumba konvertáljuk,
+	      és azonnal el is küldjük a Home Assistant számára az autodiscovery protokoll szerint.
+	\item Az entitások elérhetőségét (availability) egyetlen közös topic-ra állítottuk az előző lépésben (hiszen mindegyik
+	      a központi egység elérhetőségétől függ), így egyetlen üzenetet kiküldve ``online'' állapotba hozzuk.
+	\item Feliratkozunk a firmware frissítés (OTA) topic-jára -- melynek működését láttuk az előző fejezetben.
+\end{enumerate}
+
+Ezzel még nem vagyunk kész, hiszen a szenzorok állapotát még nem küldjük és a
+riasztópanel parancsait még nem fogadjuk. Ezek implementációját így oldottam
+meg:
+
+\noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/scheduler.rs\#L168}{scheduler.rs}
+\begin{minted}[linenos,firstnumber=168]{rust}
+fn send_alarm_state_change(
+    state: &AlarmState,
+    entity: &HAEntity,
+    client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
+) -> anyhow::Result<()> {
+    let payload = match state {
+        AlarmState::Disarmed => "disarmed",
+        AlarmState::Arming(_) => "arming",
+        AlarmState::Armed(_) => "armed_away",
+        AlarmState::Pending(_) => "pending",
+        AlarmState::Triggered => "triggered",
+    };
+    client.publish(
+        &entity.state_topic,
+        QoS::AtLeastOnce,
+        true,
+        payload.as_bytes(),
+    )?;
+    Ok(())
+}
+
+fn handle_alarm_command(
+    payload: &str,
+    alarm_command_tx: &Sender<AlarmCommand>,
+) -> anyhow::Result<()> {
+    let command = match payload {
+        "ARM_AWAY" => AlarmCommand::Arm,
+        "ARM_CUSTOM_BYPASS" => AlarmCommand::ArmInstantly,
+        "DISARM" => AlarmCommand::Disarm,
+        "TRIGGER" => AlarmCommand::ManualTrigger,
+        "UNTRIGGER" => AlarmCommand::Untrigger,
+        _ => {
+            log::warn!("Unknown command: {}", payload);
+            return Ok(());
+        }
+    };
+    alarm_command_tx.send(command)?;
+    Ok(())
+}
+\end{minted}
+
+Ezek a segédfüggvények teszik lehetővé az állapotgép és az MQTT csatornán
+küldött/fogadott adatok közötti egyértelmű átjárhatóságot. Amikor az
+állapotgép generál egy \mintinline{rust}/AlarmEvent/ eseményt, azt egy
+\mintinline{rust}/VecDeque<AlarmEvent>/ típusú objektumba helyezi, melyhez az
+MQTT kezelő szál is hozzáfér. Ez egy double-ended queue, amit egy sima FIFO-ként
+használok az események feldolgozásához. Ugyanilyen adatszerkezetet használok
+az ellenkező irányban is -- a parancsok fogadására. Mindkét queue esetén a
+konkurrens hozzáférést egy \mintinline{rust}/Mutex<>/ biztosítja.
+
+\section{Tesztelés, validálás}
+
+\paragraph{} Az implementáció készen van, az alap feladatot megvalósítottam
+(\ref{feladat}. fejezet). Ahhoz, hogy megbizonyosodjunk a rendszer szoftverének
+helyes működéséről és biztonságtechnikai helyességéről, tesztelés és validálásra
+van szükség.
+
+Miután lefrissítettem a firmware-t a kész verzióra a próbapanelen, a Home
+Assistant felületét és az eszköz log folyamát figyeltem. 5 újraindítás
+keretében gyűjtöttem statisztikákat. A reset gomb elengedése pillanatától a
+Home Assistantban megjelenő entitások online állapotára kerüléséig eltelt idő
+átlagosan 3.8 másodperc volt. A legrosszabb minta: 6.2 másodperc, a legjobb:
+3 másodperc volt. Ezt kimagasló eredménynek tartom, hiszen bekapcsolás után
+szinte azonnal használható lesz a rendszer. \Aref{kereskedelmi-megbizhatosag}.
+fejezetben láttuk a kereskedelmi rendszerek használhatóságát, kifejezetten
+a DIY rendszerek onboarding élményét. A látottak alapján a saját rendszerem
+első indításra -- miután a rendszer telepítve lett -- az Ethernet adapter
+csatlakoztatásával szinte azonnal láthatóvá válik és használható lesz a Home
+Assistant felületén. Jó kompromisszumnak tartom a megoldásomat. A hagyományos
+rendszerek telepítési igényeit ellensúlyozza a szinte erőfeszítés nélküli
+onboarding élmény. Hozzá kell tennem, hogy a mérés körülményei ideálisak voltak:
+a hálózat két eszközből állt (ESP és laptop), így a zavaró tényezők minimálisak
+voltak. Az onboarding élmény összehasonlítását más rendszerekkel a dolgozat
+keretében nem teszem, de az üzem alatti tapasztalatokat tudom mérni. Ahhoz hogy
+lássuk az eszköz valós környezetbeli teljesítményét, beszereltem az otthonomban
+hosszútávú tesztelésre. A dolgozat írásakor a rendszer nagyjából 8 hónapja
+üzemben van. Ez idő alatt jegyeztem a felmerülő hibákat, észrevételeket:
+
+\begin{itemize}
+	\item Az első 2 hónap alatt ha elég sokáig futott a firmware (nagyjából
+	      4-5 nap hossza), hirtelen nem reagált semmire. A hiba egy deadlock
+	      szituációból adódott, melyet kijavítottam. A hiba bekövetkezése és az eltelt idő látszólagos
+	      korrelációja valójában hamis volt, mert a deadlock bekövetkezéséhez
+	      két eseménynek kellett egyszerre történnie: a riasztó élesedése és
+	      egy mozgásérzékelő jelet észlelése. Javítás után a hiba nem jelentkezett többször.
+	\item Az MQTT broker leállása és újraindulása után a firmware nem csatlakozott
+	      újra, így használhatatlan maradt a manuális újraindításig. Ez azért volt,
+	      mert csak az Ethernet link megszakadását kezeltem le. Ha a link
+	      sértetlen maradt, és csak a socket szakadt meg, azt figyelmen kívül
+	      hagyta az implementáció. Javítás után teszteltem a hibatűrést.
+	      A brokert újraindítottam és az Ethernet linket leválasztottam véletlenszerű
+	      időpontokban egy héten keresztül. Minden alkalommal, akár több nap után
+	      is képes volt visszacsatlakozni az eszköz. A hibát kijavítottnak tekintettem.
+\end{itemize}
+
+Összesítve a hibák sűrűsége alacsony volt, de azok kritikusak. Itt látszik jól
+a Rust erőssége és az aranymondás róla igazolódik: \textsl{``Ha a kód lefordul,
+	akkor biztos lehetsz benne, hogy az úgy működni fog.''} \cite{rust-compiles-1}
+\cite{rust-compiles-2} \cite{rust-compiles-3} Bizonyos keretekig ez az állítás
+igaz; a fordító garantálja azt a működést amit enged, hogy leforduljon. Azt,
+hogy a programozó logikai hibát vétett, azt már nem tudja kijavítani helyette.
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez

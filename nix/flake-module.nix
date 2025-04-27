@@ -29,7 +29,8 @@ in
               bookmark url csquotes listings listings-ext sourcecodepro silence
               biblatex-ieee ly1 metafont transparent catchfile microtype
               l3kernel l3packages texcount moreverb pdfpages pdflscape
-              tabularray ninecolors;
+              tabularray ninecolors minted fvextra latex2pydata
+              newfloat pdftexcmds pgfkeyx pgfopts upquote lineno;
           });
         };
         document.font = mkOption {
@@ -63,7 +64,8 @@ in
           packages.document = pkgs.stdenvNoCC.mkDerivation {
             name = "latex-document";
             src = config.document.source;
-            buildInputs = [ pkgs.coreutils pkgs.inkscape config.document.texlive config.document.font locales ];
+            buildInputs = (with pkgs; [ coreutils inkscape latexminted ]) ++
+              [ config.document.texlive config.document.font locales ];
             phases = [ "unpackPhase" "buildPhase" "installPhase" ];
             buildPhase = ''
               set -o errexit
@@ -92,7 +94,7 @@ in
             let
               doc-watcher = pkgs.writeShellApplication {
                 name = "doc-watcher";
-                runtimeInputs = with pkgs; [ watchexec coreutils inkscape ] ++ [ config.document.texlive ];
+                runtimeInputs = with pkgs; [ watchexec coreutils inkscape latexminted ] ++ [ config.document.texlive ];
                 text = ''
                   export OSFONTDIR="${config.document.font}/share/fonts"
                   watchexec -r --print-events -- \
