@@ -10,8 +10,8 @@
 % Mit lehetett volna másképp csinálni, illetve miben lehet bővíteni.
 
 \chapterintro{
-	Végül a kész rendszer megvalósításán végigjárok. Bemutatom a hardver
-	felépítését, a firmware működését és az okosotthon integrációt. A
+	A választott technológiák ismeretében elkészítem a rendszert.
+	Bemutatom a hardver felépítését, a firmware működését és az okosotthon integrációt. A
 	rendszert rövid- és hosszútávon is tesztüzembe helyezem; felmerülő
 	hibákat keresek és javítom azokat.
 }
@@ -535,6 +535,7 @@ az ellenkező irányban is -- a parancsok fogadására. Mindkét queue esetén a
 konkurrens hozzáférést egy \mintinline{rust}/Mutex<>/ biztosítja.
 
 \section{Tesztelés, validálás}
+\label{teszt}
 
 \paragraph{} Az implementáció készen van, az alap feladatot megvalósítottam
 (\ref{feladat}. fejezet). Ahhoz, hogy megbizonyosodjunk a rendszer szoftverének

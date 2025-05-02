@@ -1,20 +1,21 @@
 \chapter{Előzmények}
 
 \chapterintro{
-	Mielőtt a saját rendszer megvalósításával foglalkoznánk, szeretnék beszélni az
-	iparág állapotáról; a már elérhető megoldásokról írni. Szeretném felmérni azok
-	képességeit. Fontosnak tartom, hogy egy ilyen biztonságtechnikai szempontból
+	Mielőtt a saját rendszer megvalósításával foglalkoznánk, kifejtem az
+	iparág állapotát; a már elérhető megoldásokat elemzem. A kiválasztott
+	rendszerek architektúrai felépítését vizsgálom, majd összehasonlítom és értékelem őket
+	gazdasági, biztonságtechnikai illetve informatikai kérdések mentén.
+	Fontosnak tartom, hogy egy ilyen biztonságtechnikai szempontból
 	kritikus rendszer tervezése előtt legyen egy megértésem mások korábbi
 	tapasztalatairól a témakörben. Definiálom a piacon elérhető ``hagyományos''
 	és ``DIY'' rendszerek közötti jellemzőket, és a két kategória közötti
-	különbségek útján járok be különböző kérdéseket. Továbbá fontos megismerkedem
-	a biztonságtechnika alapjaival, mely egy riasztórendszer tervezéséhez
+	különbségek útján járom be a különböző kérdéseket. Továbbá
+	a biztonságtechnika alapjaival ismerkedem, mely egy riasztórendszer tervezéséhez
 	elengedhetetlen tudás. A mechanikai biztonságon belül a detektálás szerepével
 	foglalkozom, és a biztonságtechnikai rendszerek körében a behatolásjelző
 	rendszerek módszereivel ismerkedem. Informatikai biztonság keretében a
-	szoftverfejlesztés biztonsági kérdéseivel foglalkozom, a biztonságos szoftver
-	fejlesztéséhez használatos módszereket keresem meg. A kutatás eredményeit, az
-	elméleti kérdéseket és a projekt lehetőségeit dokumentálom.
+	szoftverfejlesztés biztonsági kérdéseit kutatom, a biztonságos szoftver
+	fejlesztéséhez használatos módszereket keresem meg.
 }
 \section{Kereskedelmi megoldások elemzése}
 \label{kereskedelmi}
@@ -68,6 +69,7 @@ megközelítés között.
 \end{table}
 
 \subsection{Architektúra és felépítés}
+\label{kereskedelmi-arch}
 
 \paragraph{} Minden vizsgált termék univerzálisan tartalmaz egy központi
 egységet, ami a rendszer többi elemét kezeli. Ez a megközelítés ideális
@@ -251,6 +253,7 @@ jellemző megközelítés, amely mögött gyakran egy viszonteladói hálózat �
 kereskedelmi keretrendszerrel.
 
 \subsection{Piaci jelenlét}
+\label{piaci}
 
 \paragraph{} A kínált termékek felmérésében fontos tényező az azt forgalmazó
 gyártó piaci helyzete is maga a termék aspektusain túl. Régóta a piacon
@@ -386,6 +389,7 @@ módszere és az azt körbefoglaló folyamat sok ponton hibára tud futni.
 \cite{iot-usability} \cite{iot-onboard} \cite{iot-userfriendly}
 
 \subsection{Összesítés}
+\label{kereskedelmi-ossz}
 
 \paragraph{} Az elemzett kereskedelmi megoldások alapján jól kirajzolódik a
 ``hagyományos'' és a ``DIY'' rendszerek közötti technológiai, gazdasági és
