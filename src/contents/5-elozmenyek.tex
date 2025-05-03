@@ -30,27 +30,27 @@ sorolni:
 	      rendszerek.
 \end{enumerate}
 Az előbbi kategória esetében szükséges egy szakember ismerete, aki a felmért
-igények alapján ad ajánlatot, illetve hoz döntést, hogy a rendszer mely
-elemeket fogja tartalmazni. A telepítés szintúgy egy szakember feladata. Az
-ilyen termékeknél nem szempont az ``onboarding" élmény a végfelhasználó számára,
+igények alapján ad ajánlatot, illetve hoz döntést, hogy a rendszer mely elemeket
+fogja tartalmazni. A telepítés szintúgy egy szakember feladata. Az ilyen
+termékeknél nem szempont az ``onboarding'' élmény a végfelhasználó számára,
 ellenben az utóbbi kategóriával. A DIY rendszereknél a beszerelés kezdetétől
 fogva a végfelhasználóra van bízva a rendszer. A két kategória alapján
 választottam 2-2 terméket vizsgálatra, melyeket \aref{tab:analyzed-systems}.
-táblázatban jegyeztem le. Bár a Homey termékcsalád nem elsősorban biztonsági
+táblázatban jegyeztem le. Bár a Homey termékcsalád elsősorban nem biztonsági
 rendszer - hanem komplett okosotthon megoldás -, mégis lehetőség van
-objektumvédelemre programozni. Itt már bizonyára homályos a határ, hogy mit
+objektumvédelemre programozni. Emiatt az egyedi megközelítés miatt vettem hozzá
+a vizsgálandó rendszerek közé. Itt már bizonyára homályos a határ, hogy mit
 nevezhetünk riasztórendszernek és okosotthon rendszernek, ezért ezeket mind a
 DIY kategória alá sorolom.
 
-A két kategória közötti megkülönböztetést azért tartom fontosnak, mert
-- megfigyelésem szerint - a hagyományos rendszerek sok esetben nem adnak
-lehetőséget bármiféle integrációs lehetőségre, illetve elavult megoldásokat
-kínálnak arra. Egy ilyen rendszerrel potenciálisan nehezebb interfészelni egy
-modern okosotthon megoldás keretében, mint az újabb DIY rendszerek esetében,
-melyek előtérbe helyezik annak fontosságát, vagy már eleve okosotthon
-rendszerként üzemelnek. Ennek ellenére a DIY rendszereknek is megvannak a
-hátrányai. Ezeken szeretnék a következőkben végigjárni, mérlegelni a két
-megközelítés között.
+A két kategória közötti megkülönböztetést azért tartom lényegesnek, mert
+megfigyeléseim alapján a hagyományos rendszerek sokszor nem teszik lehetővé
+az integrációt, vagy elavult módszerekkel valósítják meg azokat. Egy ilyen
+rendszerrel potenciálisan nehezebb interfészelni egy modern okosotthon megoldás
+keretében, mint az újabb DIY rendszerek esetében, melyek előtérbe helyezik annak
+fontosságát, vagy már eleve okosotthon rendszerként üzemelnek. Ennek ellenére
+a DIY rendszereknek is megvannak a hátrányai. Ezeken szeretnék a következőkben
+végigjárni, mérlegelni a két megközelítés között.
 
 \paragraph{}
 \begin{table}[htbp!]
@@ -233,7 +233,7 @@ lehetővé teszi, hogy a felhasználók igényeik szerint fokozatosan bővítsé
 rendszert. Ezt a skálázódást általában szoftveresen vezérelt regisztrációs
 folyamat, és gyakran licencalapú árképzés kíséri, amely az új elemek
 beemelésével arányos plusz költségeket jelenthet. A gyártók rendszerint
-„freemium” modellekkel operálnak, ahol az alapszolgáltatások ingyenesek, de a
+``freemium'' modellekkel operálnak, ahol az alapszolgáltatások ingyenesek, de a
 professzionális funkciókért fizetni kell.
 
 A \emph{hagyományos rendszerek} ezzel szemben hardveres szinten lineárisan
@@ -394,15 +394,15 @@ módszere és az azt körbefoglaló folyamat sok ponton hibára tud futni.
 \paragraph{} Az elemzett kereskedelmi megoldások alapján jól kirajzolódik a
 ``hagyományos'' és a ``DIY'' rendszerek közötti technológiai, gazdasági és
 filozófiai különbség. Míg az ipari, szakember által telepített rendszerek
-megbízhatóságukkal, zártságukkal és hosszú távú stabilitásukkal tűnnek ki, addig
-a DIY rendszerek rugalmasságot, gyors telepíthetőséget és széleskörű integrációs
-lehetőségeket kínálnak -- gyakran a felhasználói élmény rovására. Manapság
-a hagyományos rendszerek jobban rendezkedtek be ipari alkalmazásra, mint egy
-háztartáson belül. A DIY rendszerek átvették az otthoni riasztórendszerek
-körében a népszerűséget nagyrészt a könnyű telepítési folyamatuk és az
-alacsony belépési költségük miatt. A kutatás során megismert legfontosabb
-tulajdonságokat, jellemzőket, \aref{tab-kereskedelmi-osszesites}. táblázatban
-összesítettem.
+megbízhatóságukkal, zártságukkal és hosszú távú stabilitásukkal tűnnek ki,
+addig a DIY rendszerek rugalmasságot, gyors telepíthetőséget és széleskörű
+integrációs lehetőségeket kínálnak -- gyakran a felhasználói élmény rovására.
+Manapság a hagyományos rendszerek túlnyomórészt ipari alkalmazásra rendezkedtek
+be, mint egy háztartáson belüli üzemre. A DIY rendszerek átvették az otthoni
+riasztórendszerek körében a népszerűséget nagyrészt a könnyű telepítési
+folyamatuk és az alacsony belépési költségük miatt. A kutatás során megismert
+legfontosabb tulajdonságokat, jellemzőket, \aref{tab-kereskedelmi-osszesites}.
+táblázatban összesítettem.
 
 \begin{table}[htbp!]
 	\begin{tblr}{
@@ -479,8 +479,8 @@ besorolni. A dolgozat során ezen a speciális biztonságtechnikai funkción bel
 
 \paragraph{} A behatolásjelző rendszerek alapvető feladata, hogy \textsl{``[...]
 függetlenül képesek legyenek nem csak a [behatolást észelni egy] adott
-ponton vagy bejárati úton, hanem bármely mozgást [észleljenek] a megfigyelt
-területen.''} \cite{bizt-rendszerek} A detektálás során a rendszer a
+ponton vagy bejárati úton, hanem bármely mozgást [detektáljanak] a megfigyelt
+területen.''} \cite{bizt-rendszerek} Az üzem alatt a rendszer a
 behatolásról vagy mozgásról különböző módon gyűjt információt. Ezt a
 megvalósításban szenzorokkal teszi, nevezetesen: PIR mozgásérzékelők, ajtó-,
 ablak nyitásérzékelők, ablak-törésérzékelők. A szenzor által kiváltott behatolás
@@ -488,7 +488,8 @@ ablak nyitásérzékelők, ablak-törésérzékelők. A szenzor által kiváltot
 csatornán. Hagyományosan a rendszer tartalmaz egy szirénát, ami a behatoló
 elrettentésének funkcióját tölti be. Ez gyakran elegendő ahhoz, hogy elriassza
 a cselekvőt, amivel a későbbi behatolásra tett kísérleteket megelőzheti,
-illetve csökkentheti a behatolás során okozott vagyoni és személyi károkat.
+illetve csökkentheti a behatolás során okozott további vagyoni és személyi károk
+bekövetkezésének valószínűségét.
 \cite{bizt-rendszerek}
 
 A következőekben definiáljuk a behatolásjelző rendszer komponenseit és végigjárok azok
@@ -508,9 +509,8 @@ hatástalanítás-kísérletei ellen, ami akár azonnali riasztást is kiváltha
 felület a rendszer bizonyos funkcióinak működtetésére. Tipikusan a rendszer élesítése és hatástalanítása
 ezen a felületen történik. Ebből az egységből egy vagy több is
 lehet a rendszerben. A kezelő azonosítására alkalmas kell, hogy legyen, hiszen egy
-esetleges behatoló (vagy bármilyen nemkívánatos fél) nem befolyásolhatja a rendszer
-működését. Az azonosítás vagy egyben a rendszer
-hatástalanítása általában egy előre beprogramozott PIN kód megadásával történik. \cite{bizt-rendszerek}
+esetleges behatoló (vagy bármilyen nemkívánatos fél) nem válthatja ki a rendszer
+hatástalanodását. Az azonosítás általában egy előre beprogramozott PIN kód megadásával történik. \cite{bizt-rendszerek}
 \\
 \textbf{Szirénák}: Hang- vagy fényjelző eszközök, melyek a behatolás
 pillanatában aktiválódnak. Szerepük kettős; a környék számára ad jelzést, hogy
@@ -565,14 +565,16 @@ szenzort helyezünk ugyanarra a célterületre.
 \end{table}
 \\
 \textbf{Kábelezés vagy rádiókapcsolat}: A központi egységet és az egyes
-szenzorokat, kezelőegységeket és a szirénát összeköttető vezetékek vagy vezeték
-nélküli kommunikációs csatorna. Szükséges úgy kialakítani a kábelek vezetését,
+szenzorokat, kezelőegységeket és a szirénát összeköttető vezetékes vagy
+vezeték nélküli kommunikációs csatorna és/vagy tápellátás. Értelemszerűen
+vezeték nélküli tápellátás fizikailag nem kivitelezhető -- illetve ennek
+kérdésével nem foglalkozunk. Szükséges úgy kialakítani a kábelek vezetését,
 hogy azt ne lehessen vandalizálni. Hasonlóan, a központi egység helyét úgy
 kell megválasztani, hogy az ahhoz hozzáférést megelőzze olyan terület, melyet
-a rendszer szenzorai figyelnek. A szenzorok legtöbb esetben el vannak látva
-vandalizmus elleni védelemmel, mely a szenzor dobozának felnyitására riasztást
-vált ki. A védelem egy normál esetben zárt állapotú nyomógombbal valósítható
-meg.
+a rendszer szenzorai megfigyelés alatt tartanak. A szenzorok legtöbb esetben
+el vannak látva vandalizmus elleni védelemmel, miszerint a szenzor dobozának
+felnyitása riasztást vált ki. A védelem egy normál esetben zárt állapotú
+nyomógombbal valósítható meg.
 
 \subsection{Informatikai biztonság}
 \label{inf-bizt}

@@ -6,10 +6,10 @@
 	vetett megkötéseinket figyelembe véve. Miután konkretizáltam a projekt kereteit,
 	a megvalósítandó rendszer tervezésével foglalkozom. A mikrokontroller az ESP32
 	hardver platfomon, Rust szoftveres környezetben valósul meg. Az okosotthon
-	integrációhoz a rendszer vezetékes hálózaton MQTT protokollon fog kommunikálni.
-	A választott technológiákkal ismerkedem és  megindoklom
-	a választásaimat helyesség, biztonság, a fejlesztés kényelmessége és a későbbi
-	bővíthetőség szempontjai alapján.
+	integrációhoz a rendszer vezetékes hálózaton MQTT protokollon fog kommunikálni
+	a Home Assistant okosotthon szoftverrel. A választott technológiákkal ismerkedem
+	és megindoklom a választásaimat helyesség, biztonság, a fejlesztés kényelmessége
+	és a későbbi bővíthetőség szempontjai alapján.
 }
 \section{Döntések}
 \label{dontesek}
@@ -290,15 +290,16 @@ iratkozhat fel, illetve küldhet üzenetet. A protokoll megköveteli azt az
 architektúrai elemet, hogy a kliensek között legyen egyetlen szerver, elnevezés
 szerint a ``broker''. A broker fogadja a kliensek csatlakozási, feliratkozási,
 üzenetküldési, leválasztási és egyéb kérelmeit. Nyilván tartja a klienseket,
-azok jogosultságait és a topic-ok továbbítását végzi. Számos implementációja van
-mind kliens oldali és broker oldali szerepeknek. \cite{mqtt-vs-coap}
+azok jogosultságait és a topic-on közzétett üzenetek továbbítását végzi.
+Számos implementációja van mind kliens oldali és broker oldali szerepeknek.
+\cite{mqtt-vs-coap}
 
 Az architektúra előnye, hogy a komplex feldolgozás feladata az a broker-re van
 hagyva és egy kliens működtetése minimális erőforrásokat igényel. További előnye
 más megoldásokkal szemben, hogy beépített Quality of Service (QoS) megoldást
 kínál az átvitt üzenetek fogadásának és célba érkezésének garanciájához. A TCP
 önmaga ilyen garanciát nem tud adni -- csak integritás és rendezettséget --
-illetve csomagok újraküldéssel tud próbálkozni de ez még nem garancia az adott
+illetve csomagok újraküldésével tud próbálkozni de ez még nem garancia az adott
 üzenet célba érkezésére, hiszen alacsonyabb absztrakciós szinten tartózkodik.
 Ezért ez a feladat magasabb egy szintű protokollra marad. \cite{tcp} Az MQTT
 három szinten definiál QoS-t:
@@ -306,7 +307,7 @@ három szinten definiál QoS-t:
 \begin{itemize}
 	\item \textbf{QoS 0} (``At most once delivery''): Az üzenetek átviteléről kvázi
 	      nincs garancia, tehát itt nincs semmilyen újraküldésre tett kísérlet.
-	\item \textbf{QoS 1} (``At least one delivery''): Az üzenetküldést jóvá kell hagyni,
+	\item \textbf{QoS 1} (``At least one delivery''): Az üzenetküldés sikerességét jóvá kell hagyni,
 	      ellenben az üzenet újra küldésre kerül. Ez a szint garantálja hogy
 	      az üzenet célba fog érni, de lehetséges, hogy többször is.
 	\item \textbf{QoS 2} (``Exactly once delivery''): Az üzenetküldés maga egy
@@ -383,25 +384,27 @@ ha nincs mozgás legalább 10 percen át, akkor kapcsolódjon le a lámpa.
 Az MQTT egy első osztályú integráció a Home Assistantban. Az MQTT minden QoS
 szintjét támogatja, illetve a többi integrációhoz képest sokkal általánosabb
 interfészt ad. Ez kimagaslóan jobb élményt ad a végfelhasználó számára,
-mert egységes  és konzisztens marad a frontend. A fejlesztő számára is jobb
+mert egységes és konzisztens marad a frontend. A fejlesztő számára is jobb
 élmény, mert az intgrációt így nem szükséges a Home Assistant forráskódján át
 implementálni Pythonban. MQTT-n keresztül lehetőség van entitások és eszközök
 telepítésére manuális konfigurációval vagy az úgynevezett ``MQTT-discovery''
-segítségével. Mindkét esetben az eszközöknek és entitásoknak van egy deklaratív
-leíró sémája, ami tartalmaz meta-adatokat és leírást azok működtetésére.
-Manuális konfiguráció esetén ezt a Home Assistantban YAML formátumban kell
-megadni, autodiscovery során pedig egy előre meghatározott MQTT topic-on kell
-küldeni JSON formátumban a rendszer felé. Látható, hogy az utóbbi esetben
-az azt támogató eszköz végfelhasználói onbarding élménye sokkal kényelmeseb.
-Például, az eszköz első indítása után az autodiscovery üzenet küldésével a Home
-Assistant frontend felületén azonnal látni fog a felhasználó egy jóváhagyandó
-üzenetet, hogy az készen áll a használatra. Jóváhagyás után a meghirdetett
-entitások importálásra kerülnek a Home Assistantba. \cite{hass-mqtt} Célom úgy
-megvalósítani a saját rendszert, hogy az alapból támogassa az autodiscovery-t.
-Így \aref{kereskedelmi}. fejezetben megismert DIY rendszereknél is potenciálisan
-jobb élményt tudna nyújtani, hiszen a kommunikáció vezetékes médiumon történne,
-ahol az Ethernet csatlakoztatásával azonnal a hálózatra kerül az eszköz. Ez
-elméletben kényelmesebb, mint például a WiFi konfigurációja. Ennek realitását
-szintén a gyakorlatban fogjuk tudni megállapítani.
+vagy ``autodiscovery'' segítségével. Mindkét esetben az eszközöknek és
+entitásoknak van egy deklaratív leíró sémája, ami tartalmaz meta-adatokat
+és leírást azok működtetésére. Manuális konfiguráció esetén ezt a Home
+Assistantban YAML formátumban kell megadni, autodiscovery során pedig egy
+előre meghatározott MQTT topic-on kell küldeni JSON formátumban a rendszer
+felé. Látható, hogy az utóbbi esetben az azt támogató eszköz végfelhasználói
+onbarding élménye sokkal kényelmeseb. Például, az eszköz első indítása után
+az autodiscovery üzenet küldésével a Home Assistant frontend felületén azonnal
+látni fog a felhasználó egy jóváhagyandó üzenetet, hogy az készen áll a
+használatra. Jóváhagyás után a meghirdetett entitások importálásra kerülnek a
+Home Assistantba. \cite{hass-mqtt} Célom úgy megvalósítani a saját rendszert,
+hogy az alapból támogassa az autodiscovery-t. Így \aref{kereskedelmi}.
+fejezetben megismert DIY rendszereknél is potenciálisan jobb élményt tudna
+nyújtani, hiszen a kommunikáció vezetékes médiumon történne, ahol az Ethernet
+csatlakoztatásával azonnal a hálózatra kerül az eszköz, egyúton megjelenne a
+felhasználó Home Assistant felületén. Ez elméletben kényelmesebb, mint például
+a WiFi konfigurációja. Ennek realitását szintén a gyakorlatban fogjuk tudni
+megállapítani.
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez

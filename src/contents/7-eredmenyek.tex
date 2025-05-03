@@ -107,9 +107,9 @@ szükséges és kényelmi beállítások. Ezek közül megemlítendő:
 \end{itemize}
 
 Ezek után nekiláttam a perifériák vezérlésének implementálásához. A \verb|main|
-függvény valahány utasítása az a perifériák inicializálását végzi, utána az
+függvény valahány utasítása a perifériák inicializálását végzi, utána az
 egyes feladatkörök elindítása több szálon (thread). A legnagyobb kihívás
-itt az ethernet vezérlő működésre bírása volt. Ahogy \aref{hardware}. fejezetben
+itt az Ethernet vezérlő működésre bírása volt. Ahogy \aref{hardware}. fejezetben
 is említettem, végül a Wiznet W5500 típusú SPI interfész alapú chip vezérlését
 kellett implelentáljam. A fizikai réteg inicializálása egyszerűen történik, mely
 így néz ki a forráskódban:
@@ -216,12 +216,13 @@ fn mqtt_task(
 
 Az \mintinline{rust}/msg/ változó az MQTT kliens fogadott eseményeit
 fogja tartalmazni, ami lehet a csatlakozás esemény, lecsatlakozás esemény,
-feliratkozott topic-ra érkezett üzenet. A \mintinline{rust}/handle_mqt_message/
+feliratkozott topic-ra érkezett üzenet. A \mintinline{rust}/handle_mqtt_message/
 függvény kezeli a beérkezett üzeneteket feliratkozott topic-ra. Az eszköz
-lényegében egyetlen dologra kíváncsi: a firmware frissítésre -- Over the
-Air Update (OTA). Ezt egy erre dedikált MQTT topic-on tudja megkapni, az új
-firmware tartalmát ide lehet publikálni bináris formátumban. Ennek a kezelése a
-legbonyolultabb az egész firmware kódjában -- nem is az alapfeladat része, így
+lényegében két dologra kíváncsi: a rendszer élesítése/hatástalanítás
+műveleteire, illetve a firmware frissítésre -- Over the Air Update (OTA). Az
+üzeneteket az ezekre dedikált MQTT topic-on tudja megkapni szövegesen, és az új
+firmware tartalmát ide lehet publikálni bináris formátumban. Az utóbbi kezelése
+a legbonyolultabb az egész firmware kódjában -- nem is az alapfeladat része, így
 csak egy kivonatát mutatom itt be:
 
 %TC: ignore
@@ -474,13 +475,14 @@ Lényegében három dolog történik:
 	      (alarm panel és mozgásérzékelők) a segéd struktúrákkal, majd JSON formátumba konvertáljuk,
 	      és azonnal el is küldjük a Home Assistant számára az autodiscovery protokoll szerint.
 	\item Az entitások elérhetőségét (availability) egyetlen közös topic-ra állítottuk az előző lépésben (hiszen mindegyik
-	      a központi egység elérhetőségétől függ), így egyetlen üzenetet kiküldve ``online'' állapotba hozzuk.
+	      a központi egység elérhetőségétől függ), így egyetlen üzenetet kiküldve ``online'' állapotba hozzuk. Ha
+	      az entitás rendelkezik az annak vezérlésére alkalmas topic-kal (alarm panel), arra feliratkozunk.
 	\item Feliratkozunk a firmware frissítés (OTA) topic-jára -- melynek működését láttuk az előző fejezetben.
 \end{enumerate}
 
-Ezzel még nem vagyunk kész, hiszen a szenzorok állapotát még nem küldjük és a
-riasztópanel parancsait még nem fogadjuk. Ezek implementációját így oldottam
-meg:
+Ezzel még nem vagyunk kész, hiszen a szenzorok állapotát még nem küldjük és
+a riasztópanel parancsait még nem dolgozzuk fel. Ezek implementációját így
+oldottam meg:
 
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/scheduler.rs\#L168}{scheduler.rs}
 \begin{minted}[linenos,firstnumber=168]{rust}
@@ -566,12 +568,12 @@ hosszútávú tesztelésre. A dolgozat írásakor a rendszer nagyjából 8 hóna
 \begin{itemize}
 	\item Az első 2 hónap alatt ha elég sokáig futott a firmware (nagyjából
 	      4-5 nap hossza), hirtelen nem reagált semmire. A hiba egy deadlock
-	      szituációból adódott, melyet kijavítottam. A hiba bekövetkezése és az eltelt idő látszólagos
+	      szituációból adódott. A hiba bekövetkezése és az eltelt idő látszólagos
 	      korrelációja valójában hamis volt, mert a deadlock bekövetkezéséhez
 	      két eseménynek kellett egyszerre történnie: a riasztó élesedése és
 	      egy mozgásérzékelő jelet észlelése. Javítás után a hiba nem jelentkezett többször.
 	\item Az MQTT broker leállása és újraindulása után a firmware nem csatlakozott
-	      újra, így használhatatlan maradt a manuális újraindításig. Ez azért volt,
+	      újra, így használhatatlan maradt a manuális újraindításig. Ez azért jelentkezett,
 	      mert csak az Ethernet link megszakadását kezeltem le. Ha a link
 	      sértetlen maradt, és csak a socket szakadt meg, azt figyelmen kívül
 	      hagyta az implementáció. Javítás után teszteltem a hibatűrést.
@@ -580,11 +582,12 @@ hosszútávú tesztelésre. A dolgozat írásakor a rendszer nagyjából 8 hóna
 	      is képes volt visszacsatlakozni az eszköz. A hibát kijavítottnak tekintettem.
 \end{itemize}
 
-Összesítve a hibák sűrűsége alacsony volt, de azok kritikusak. Itt látszik jól
-a Rust erőssége és az aranymondás róla igazolódik: \textsl{``Ha a kód lefordul,
-	akkor biztos lehetsz benne, hogy az úgy működni fog.''} \cite{rust-compiles-1}
-\cite{rust-compiles-2} \cite{rust-compiles-3} Bizonyos keretekig ez az állítás
-igaz; a fordító garantálja azt a működést amit enged, hogy leforduljon. Azt,
-hogy a programozó logikai hibát vétett, azt már nem tudja kijavítani helyette.
+Összesítve a hibák sűrűsége alacsony volt, de azok kritikus logikai hibák. Itt
+látszik jól a Rust erőssége és az aranymondás róla igazolódik: \textsl{``Ha
+	a kód lefordul, akkor biztos lehetsz benne, hogy az úgy működni fog.''}
+\cite{rust-compiles-1} \cite{rust-compiles-2} \cite{rust-compiles-3} Bizonyos
+keretekig ez az állítás igaz; a fordító garantálja azt a működést amit enged,
+hogy leforduljon. Azt, hogy a programozó logikai hibát vétett, azt már nem tudja
+kijavítani helyette.
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
