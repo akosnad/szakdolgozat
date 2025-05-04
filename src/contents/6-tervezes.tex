@@ -136,27 +136,35 @@ ideálisabbnak. Ezért esett rá a választás, hiszen a dolgozat keretében egy
 alapot tervezek készíteni egy bővíthető rendszer számára.
 
 Az ESP32 családjában több mikroprocesszor-architektúra is megtalálható,
-nevezetesen: Xtensa, ARM és RISC-V. A legtöbb modell esetében Xtensa magok
-találhatóak, mely kizárólag az ESP-k körében használatos manapság. 32 bites
-ALU-val és 16 darab 32 bites általános célú regiszterrel rendelkezik, 16
-bites utasításkészlet mellett (ISA). Az alap ISA 82 RISC utasítást tartalmaz.
-\cite{xtensa} Az általam választott ESP32 alapú fejlesztőpanel (ESP32-D1-MINI)
-az ESP32-WROOM-32 chipet használja. A chip tartalmaz 4MB beépített SPI
-flash memóriát, 520KB SRAM-ot. Megítélésem szerint ez elegendő erőforrás a
-fehasználásunkra, hiszen nem fogjuk használni a beépített WiFi rádiót, ami
-működtetése szignifikáns ROM és RAM-ot felhasználna. \cite{esp-wroom} A chip
-tartalmaz egy beépített MAC interfészt (Media Access Controller), amely 17
-vezetéken (MII -- Media Independent Interface) vagy 9 (RMII -- Reduced Media
-Independent Interface) vezetéken képes egy fizikai médium vezérlővel (PHY)
-kommunikálni. \cite{esp} Ez esetünkben praktikus, mert csupán egy Ethernet
-aljzat és PHY vezérlő elegendő Ethernet LAN hálózatokkal való integráláshoz.
-Továbbá a chipen a MAC egyedi DMA (Direct Memory Access) vezérlővel működik
-beépített adó és vevő oldali 512 szavas FIFO-val. Ezt alkalmazva az adatátvitel
-akár $100\ Mbit/s$ sebességen tud működni. \cite{esp} Számunkra nem a sebesség
-a fontos, hanem a stabilitás, megbízhatóság, melynek ezek a beépített perifériák
-eleget tesznek. Az adatátvitel szoftveres kezelését a gyártó által fejlesztett
-framework-ben implementált driver fogja végezni, mely kevésbé rizikósabb, mint
-harmadik fél által fejlesztett megoldások.
+nevezetesen: Xtensa, ARM és RISC-V. A legtöbb modell esetében Xtensa
+magok találhatóak, mely kizárólag az ESP-k körében használatos manapság. A
+mikrokontroller tokozásának egy általános felépítését a gyártó dokumentációja
+\aref{diag:esp32}. ábrán mutatja be. A mag 32 bites ALU-val és 16 darab 32 bites
+általános célú regiszterrel rendelkezik, 16 bites utasításkészlet mellett (ISA).
+Az alap ISA 82 RISC utasítást tartalmaz. \cite{xtensa} Az általam választott
+ESP32 alapú fejlesztőpanel (ESP32-D1-MINI) az ESP32-WROOM-32 chipet használja.
+A chip tartalmaz 4MB beépített SPI flash memóriát, 520KB SRAM-ot. Megítélésem
+szerint ez elegendő erőforrás a fehasználásunkra, hiszen nem fogjuk használni a
+beépített WiFi rádiót, ami működtetése szignifikáns ROM és RAM-ot felhasználna.
+\cite{esp-wroom} A chip tartalmaz egy beépített MAC interfészt (Media Access
+Controller), amely 17 vezetéken (MII -- Media Independent Interface) vagy
+9 (RMII -- Reduced Media Independent Interface) vezetéken képes egy fizikai
+médium vezérlővel (PHY) kommunikálni. \cite{esp} Ez esetünkben praktikus, mert
+csupán egy Ethernet aljzat és PHY vezérlő elegendő Ethernet LAN hálózatokkal
+való integráláshoz. Továbbá a chipen a MAC egyedi DMA (Direct Memory Access)
+vezérlővel működik beépített adó és vevő oldali 512 szavas FIFO-val. Ezt
+alkalmazva az adatátvitel akár $100\ Mbit/s$ sebességen tud működni. \cite{esp}
+Számunkra nem a sebesség a fontos, hanem a stabilitás, megbízhatóság, melynek
+ezek a beépített perifériák eleget tesznek. Az adatátvitel szoftveres kezelését
+a gyártó által fejlesztett framework-ben implementált driver fogja végezni, mely
+kevésbé rizikósabb, mint harmadik fél által fejlesztett megoldások.
+
+\begin{figure}[htbp!]
+	\centering
+	\includesvg[width=0.6\linewidth]{images/esp32_blockdiagram.svg}
+	\caption{Az ESP32 mikrokontrollerek általános funkcionális blokkdiagramja \cite{esp}}
+	\label{diag:esp32}
+\end{figure}
 
 Az Espressif fenn tart ehhez az architektúrához készült fordítóprogramokat,
 melyek az ESP-IDF (Espressif IoT Development Framework) szofverfejlesztői
@@ -197,6 +205,8 @@ tűzte ki a Rust számára, hogy a memóriakezelést tegye biztossá, biztonság
 	tervezésénél a magas szintű ergonómia és az alacsony szintű vezérlés gyakran
 	ellentétben áll egymással; a Rust szembemegy ezzel a konfliktussal.''}
 \cite{rust-book} -- írja a nyelv hivatalos dokumentációja.
+\Aref{tab:lang-compare}. táblázatban kigyűjtöttem összehasonlításra néhány
+szempontot a Rust és valahány elterjedt programozási nyelv között.
 
 A memóriakezelés programozási nyelvek körében általában futásidőben vagy
 fordítási időben történik (pontosabban a fejlesztőre van bízva -- allokálás
@@ -211,6 +221,40 @@ kereteiben ez kritikus, ezért zártam ki a választáskor az ilyen nyelveket. A
 utóbbi eset; a fordítási időben való memóriakezelés már nem ilyen triviálisan
 megoldható kérdés. A Rust is egy ilyen nyelv, és ehhez különböző megkötéseket és
 módszertanokat vet be.
+
+\begin{table}[htbp!]
+	\begin{tblr}{
+			vlines,
+			hlines,
+			colspec={X[c] X[c] X[c] X[c] X[c]},
+		}
+		\textbf{Nyelv} & \textbf{Előre fordított (AOT/JIT) / interpretált} & \textbf{Futásidejű virtuális gép (VM)} & \textbf{Garbage collector (GC)} & \textbf{Fordítási idő} \\ \hline
+		Javascript     & JIT                                               & igen (böngésző, Node.js)               & igen                            & -                      \\
+		Typescript     & JIT                                               & igen (böngésző, Node.js)               & igen                            & -                      \\
+		Python         & interpretált                                      & igen                                   & igen (reference counting)       & -                      \\
+		Java           & JIT                                               & igen (JVM)                             & igen (tracing)                  & gyorsabb               \\
+		Go             & AOT                                               & nem                                    & igen                            & gyorsabb               \\
+		Rust           & AOT                                               & nem                                    & nem                             & lassabb                \\
+		C/C++          & AOT                                               & nem                                    & nem                             & átlagos                \\
+	\end{tblr}
+	\begin{tblr}{
+			vlines,
+			hlines,
+			colspec={X[c] X[c] X[c] X[c] X[c]},
+		}
+		\textbf{Nyelv} & \textbf{Memóriabiztonság} & \textbf{Típusbiztonság}  & \textbf{``Null'' biztonság} & \textbf{``Data race'' biztonság} \\ \hline
+		Javascript     & van (GC)                  & gyenge                   & nincs                       & van (egyszálú)                   \\
+		Typescript     & van (GC)                  & erős (strict mode alatt) & van                         & van (egyszálú)                   \\
+		Python         & van (GC)                  & erős                     & nincs                       & van (egyszálú)                   \\
+		Java           & van (GC)                  & erős                     & nincs                       & nincs                            \\
+		Go             & van (GC)                  & erős                     & nincs                       & van                              \\
+		Rust           & van (RAII, ownership)     & erős                     & van                         & van                              \\
+		C++            & van, részben (RAII)       & gyenge                   & nincs                       & nincs                            \\
+		C              & nincs                     & gyenge                   & nincs                       & nincs                            \\
+	\end{tblr}
+	\caption{Elterjedt programozási nyelvek áttekintő összehasonlítása \cite{gh-lang-perf}}
+	\label{tab:lang-compare}
+\end{table}
 
 Az egyik alapvető különbség más statikus típusú, procedurális és imperatív
 nyelvektől, hogy minden változó első hozzárendelése után az nem megváltoztatható
@@ -291,8 +335,15 @@ architektúrai elemet, hogy a kliensek között legyen egyetlen szerver, elnevez
 szerint a ``broker''. A broker fogadja a kliensek csatlakozási, feliratkozási,
 üzenetküldési, leválasztási és egyéb kérelmeit. Nyilván tartja a klienseket,
 azok jogosultságait és a topic-on közzétett üzenetek továbbítását végzi.
+Az architektúra modelljét \aref{diag:mqtt}. ábrán rajzoltam le szemléltetés végett.
 Számos implementációja van mind kliens oldali és broker oldali szerepeknek.
 \cite{mqtt-vs-coap}
+
+\begin{figure}[htbp!]
+	{\footnotesize\includesvg[width=\textwidth]{images/mqtt.drawio.svg}}
+	\caption{Az MQTT protokoll architektúra-modellje}
+	\label{diag:mqtt}
+\end{figure}
 
 Az architektúra előnye, hogy a komplex feldolgozás feladata az a broker-re van
 hagyva és egy kliens működtetése minimális erőforrásokat igényel. További előnye
@@ -381,6 +432,15 @@ entitás jelenlétével: Amikor mozgás van a szobában és a rendszer hatástal
 van és a nap már lement, akkor kapcsolódjon fel a szobában lévő lámpa. Illetve
 ha nincs mozgás legalább 10 percen át, akkor kapcsolódjon le a lámpa.
 
+Ezzel a Home Assistant belső architektúráját magas szinten kielemeztük.
+Szemléltetés céljával lerajzoltam a modellt \aref{diag:hass-arch}. ábrán.
+
+\begin{figure}[htbp!]
+	{\footnotesize\includesvg[width=\textwidth]{images/hass.drawio.svg}}
+	\caption{A Home Assistant architektúra-modellje \cite{hass-diagram}}
+	\label{diag:hass-arch}
+\end{figure}
+
 Az MQTT egy első osztályú integráció a Home Assistantban. Az MQTT minden QoS
 szintjét támogatja, illetve a többi integrációhoz képest sokkal általánosabb
 interfészt ad. Ez kimagaslóan jobb élményt ad a végfelhasználó számára,
@@ -406,5 +466,9 @@ csatlakoztatásával azonnal a hálózatra kerül az eszköz, egyúton megjelenn
 felhasználó Home Assistant felületén. Ez elméletben kényelmesebb, mint például
 a WiFi konfigurációja. Ennek realitását szintén a gyakorlatban fogjuk tudni
 megállapítani.
+
+\subsection{Összesítés}
+
+
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez

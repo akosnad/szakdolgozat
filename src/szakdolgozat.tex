@@ -80,17 +80,11 @@
 % Hasznos csomagok
 % -------------------------------------------------------
 
-% ékezetes betűk kezelése
-% \usepackage[utf8]{inputenc}
-
-% ékezetes betűknél is legyen automatikus elválasztás
-% \usepackage[T1]{fontenc}
-\usepackage{fontspec}
-\setmonofont{Recursive Mono Linear Static}
-
 % nyelvi csomag
 \def\magyarOptions{defaults=hu-min}
-\usepackage[english, magyar]{babel}
+\PassOptionsToPackage{english,magyar}{babel}
+\usepackage[font=cm,fontspec,inputenc=utf8]{uni8}
+\setmonofont{Recursive Mono Linear Static}
 
 % képletekhez kell
 \usepackage{mathtools}                        
@@ -112,6 +106,12 @@
 
 % Hyperlinks - URL-ek a szövegben
 \usepackage{url}
+
+% syntax highlighthoz
+\usepackage{minted}
+\setminted{style=colorful,fontsize=\footnotesize,breaklines=true,tabsize=2}
+
+%TC:envir minted [] other
 
 % Hosszabb idézetek
 \usepackage{csquotes}
@@ -140,10 +140,10 @@
 \usepackage{lipsum}
 
 % Csak hogy ne sírjon amiatt, hogy a BibLatex 3.12-es verziója rengeteg változtatást tartalmaz az előző verzióhoz képest
-\BiblatexHungarianWarningOff
+% \BiblatexHungarianWarningOff
 % Ez meg egy másik felesleges warning-ot némít el (https://tex.stackexchange.com/a/451193)
-\usepackage{silence}
-\WarningFilter{biblatex}{File 'english-ieee.lbx'}
+% \usepackage{silence}
+% \WarningFilter{biblatex}{File 'english-ieee.lbx'}
 
 % vektorgrafikus ábrák beszúrásához
 \usepackage{tikz}
@@ -182,6 +182,13 @@
 
 \newcommand{\extlink}[2]{\href{#1}{\texttt{\small #2}\ \ExternalLinkIcon}}
 % -------------------------------------------------------
+
+% Ezeket írd át...
+\def\tipus{\textbf{Szakdolgozat}} % --> ha MSc-s vagy, írd át "DIPLOMAMUNKA"-ra!
+\def\nev{Nádudvari Ákos}
+\def\kepzes{Mérnökinformatikus BSc}
+\def\cim{\textsl{ESP32 alapú biztonsági rendszer tervezése és megvalósítása Rust nyelv használatával, okosotthon-integrációval}}
+\def\temavezetok{Témavezető:\\Tihanyi Attila Kálmán}
 
 
 % Címoldal + üres lap utána
@@ -241,14 +248,7 @@
 % -------------------------------------------------------
 
 % karakterszám exportálása
-\usepackage{moreverb}
 \immediate\write18{texcount -char -tex -merge -sum ./\jobname.tex > ./build/charcount.tex}
-
-% syntax highlighthoz
-\usepackage{minted}
-\setminted{style=colorful,fontsize=\footnotesize,breaklines=true}
-
-%TC:envir minted [] other
 
 % ------------- Dokumentum legenerálása -----------------
 \begin{document}

@@ -30,7 +30,8 @@ in
               biblatex-ieee ly1 metafont transparent catchfile microtype
               l3kernel l3packages texcount moreverb pdfpages pdflscape
               tabularray ninecolors minted fvextra latex2pydata
-              newfloat pdftexcmds pgfkeyx pgfopts upquote lineno;
+              newfloat pdftexcmds pgfkeyx pgfopts upquote lineno
+              luainputenc luatexbase hyphen-hungarian;
           });
         };
         document.font = mkOption {

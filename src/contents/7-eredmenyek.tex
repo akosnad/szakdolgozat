@@ -1,4 +1,4 @@
-\chapter{Eredmények}
+\chapter{Megoldások}
 % A megtervezett műszaki alkotások értékelése, kritikai elemzése, továbbfejlesztési lehetőségek.
 
 % Blokk diagram, és annak elemein végigjárni
@@ -117,23 +117,23 @@ kellett implelentáljam. A fizikai réteg inicializálása egyszerűen történi
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/main.rs\#L103}{main.rs}
 \begin{minted}[linenos,firstnumber=103]{rust}
 let eth = Box::leak(Box::new(esp_idf_svc::eth::EspEth::wrap(
-    esp_idf_svc::eth::EthDriver::new_spi(
-        SpiDriver::new(
-            peripherals.spi2,
-            pins.gpio18,
-            pins.gpio19,
-            Some(pins.gpio23),
-            &SpiDriverConfig::new().dma(Dma::Auto(4096)),
-        )?,
-        pins.gpio26,
-        Some(pins.gpio5),
-        Some(pins.gpio33),
-        esp_idf_svc::eth::SpiEthChipset::W5500,
-        20.MHz().into(),
-        Some(&[0x02, 0x00, 0x00, 0xfc, 0x18, 0x01]),
-        None,
-        sysloop.clone(),
-    )?,
+	esp_idf_svc::eth::EthDriver::new_spi(
+		SpiDriver::new(
+			peripherals.spi2,
+			pins.gpio18,
+			pins.gpio19,
+			Some(pins.gpio23),
+			&SpiDriverConfig::new().dma(Dma::Auto(4096)),
+		)?,
+		pins.gpio26,
+		Some(pins.gpio5),
+		Some(pins.gpio33),
+		esp_idf_svc::eth::SpiEthChipset::W5500,
+		20.MHz().into(),
+		Some(&[0x02, 0x00, 0x00, 0xfc, 0x18, 0x01]),
+		None,
+		sysloop.clone(),
+	)?,
 )?));
 \end{minted}
 
@@ -197,17 +197,17 @@ A fő eseményfeldolgozó ciklus így néz ki:
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/network.rs\#L136}{network.rs}
 \begin{minted}[linenos,firstnumber=136]{rust}
 fn mqtt_task(
-    status_tx: mpsc::Sender<StatusEvent>,
-    mqtt_client_config: MqttClientConfiguration<'_>,
+	status_tx: mpsc::Sender<StatusEvent>,
+	mqtt_client_config: MqttClientConfiguration<'_>,
 ) -> anyhow::Result<()> {
-    info!("Starting MQTT...");
-    let (client, mut connection) =
-        EspMqttClient::new_with_conn(MQTT_ENDPOINT, &mqtt_client_config)?;
-    let mut client = Some(client);
-    let mut ota = None;
+	info!("Starting MQTT...");
+	let (client, mut connection) =
+		EspMqttClient::new_with_conn(MQTT_ENDPOINT, &mqtt_client_config)?;
+	let mut client = Some(client);
+	let mut ota = None;
 
-    while let Some(msg) = connection.next() {
-        match msg {
+	while let Some(msg) = connection.next() {
+		match msg {
 			Err(e) => /* ... */,
 			Ok(msg) => {
 				// ...
@@ -229,31 +229,31 @@ csak egy kivonatát mutatom itt be:
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/network.rs\#L222}{network.rs}
 \begin{minted}{rust}
 fn handle_ota_message(msg: MessageImpl, ota: &mut Option<OtaUpdate>) -> anyhow::Result<()> {
-    let data = msg.data();
-    if let Some(mut in_progress_ota) = ota.take() {
-        match msg.details() {
-            Details::InitialChunk(_) => {
-			    // hiba -- folyamatban lévő OTA közben érkezett egy újabb darabolt folyam első szelete
-                // ...
-            }
-            Details::SubsequentChunk(SubsequentChunkData {
-                current_data_offset,
-                total_data_size,
-            }) => {
-                // tovább írás a flash memóriára
-                // ...
-            }
-            Details::Complete => {
-                // ekkor a teljes új firmware ki van írva az inaktív partícióra,
-                // újraindítjuk a rendszert, erre átváltva
-                // ...
-            }
-        }
-    } else {
-        // OTA megkezdése
-        // a flash memórián megkeressük az inaktív partíciót, elkezdünk arra írni
-        // ...
-    }
+	let data = msg.data();
+	if let Some(mut in_progress_ota) = ota.take() {
+		match msg.details() {
+			Details::InitialChunk(_) => {
+				// hiba -- folyamatban lévő OTA közben érkezett egy újabb darabolt folyam első szelete
+				// ...
+			}
+			Details::SubsequentChunk(SubsequentChunkData {
+				current_data_offset,
+				total_data_size,
+			}) => {
+				// tovább írás a flash memóriára
+				// ...
+			}
+			Details::Complete => {
+				// ekkor a teljes új firmware ki van írva az inaktív partícióra,
+				// újraindítjuk a rendszert, erre átváltva
+				// ...
+			}
+		}
+	} else {
+		// OTA megkezdése
+		// a flash memórián megkeressük az inaktív partíciót, elkezdünk arra írni
+		// ...
+	}
 }
 \end{minted}
 %TC: endignore
@@ -276,27 +276,27 @@ egy új modulban hoztam létre az alábbi adatstruktúrákat:
 \begin{minted}[linenos,firstnumber=8]{rust}
 #[derive(Debug)]
 pub enum AlarmEvent {
-    MotionDetected(HAEntity),
-    MotionCleared(HAEntity),
-    AlarmStateChanged((HAEntity, AlarmState)),
+	MotionDetected(HAEntity),
+	MotionCleared(HAEntity),
+	AlarmStateChanged((HAEntity, AlarmState)),
 }
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum AlarmState {
-    Disarmed,
-    Arming(Instant),
-    Armed(Instant),
-    Pending(Instant),
-    Triggered,
+	Disarmed,
+	Arming(Instant),
+	Armed(Instant),
+	Pending(Instant),
+	Triggered,
 }
 
 #[derive(Clone, PartialEq)]
 pub enum AlarmCommand {
-    Arm,
-    ArmInstantly,
-    Disarm,
-    ManualTrigger,
-    Untrigger,
+	Arm,
+	ArmInstantly,
+	Disarm,
+	ManualTrigger,
+	Untrigger,
 }
 \end{minted}
 %TC:endignore
@@ -429,43 +429,43 @@ logikáját. Az inicializáció a következőképpen néz ki:
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/scheduler.rs\#L113}{scheduler.rs}
 \begin{minted}[linenos,firstnumber=113]{rust}
 fn init_mqtt(
-    client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
-    entities: &[HAEntity],
+	client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
+	entities: &[HAEntity],
 ) -> anyhow::Result<()> {
-    const AVAILABILITY_TOPIC: &str = env!("ESP_AVAILABILITY_TOPIC");
-    const OTA_TOPIC: &str = env!("ESP_OTA_TOPIC");
+	const AVAILABILITY_TOPIC: &str = env!("ESP_AVAILABILITY_TOPIC");
+	const OTA_TOPIC: &str = env!("ESP_OTA_TOPIC");
 
-    // send entity config messages
-    for entity in entities.iter() {
-        let entity = HAEntity {
-            availability: Some(HADeviceAvailability {
-                payload_available: Some("online".to_string()),
-                payload_not_available: Some("offline".to_string()),
-                topic: AVAILABILITY_TOPIC.to_string(),
-                value_template: None,
-            }),
-            ..entity.clone()
-        };
-        let topic = format!(
-            "{}/{}/{}/config",
-            "homeassistant", entity.variant, entity.unique_id
-        );
-        let entity_out: HAEntityOut = entity.into();
-        let payload = serde_json::to_string(&entity_out).unwrap();
-        client.publish(&topic, QoS::AtLeastOnce, true, payload.as_bytes())?;
+	// send entity config messages
+	for entity in entities.iter() {
+		let entity = HAEntity {
+			availability: Some(HADeviceAvailability {
+				payload_available: Some("online".to_string()),
+				payload_not_available: Some("offline".to_string()),
+				topic: AVAILABILITY_TOPIC.to_string(),
+				value_template: None,
+			}),
+			..entity.clone()
+		};
+		let topic = format!(
+			"{}/{}/{}/config",
+			"homeassistant", entity.variant, entity.unique_id
+		);
+		let entity_out: HAEntityOut = entity.into();
+		let payload = serde_json::to_string(&entity_out).unwrap();
+		client.publish(&topic, QoS::AtLeastOnce, true, payload.as_bytes())?;
 
-        if let Some(command_topic) = entity_out.command_topic {
-            client.subscribe(&command_topic, QoS::ExactlyOnce)?;
-        }
-    }
+		if let Some(command_topic) = entity_out.command_topic {
+			client.subscribe(&command_topic, QoS::ExactlyOnce)?;
+		}
+	}
 
-    // birth message
-    client.publish(AVAILABILITY_TOPIC, QoS::AtLeastOnce, true, b"online")?;
+	// birth message
+	client.publish(AVAILABILITY_TOPIC, QoS::AtLeastOnce, true, b"online")?;
 
-    // subscribe to ota
-    client.subscribe(OTA_TOPIC, QoS::ExactlyOnce)?;
+	// subscribe to ota
+	client.subscribe(OTA_TOPIC, QoS::ExactlyOnce)?;
 
-    Ok(())
+	Ok(())
 }
 \end{minted}
 
@@ -487,43 +487,43 @@ oldottam meg:
 \noindent\extlink{https://github.com/akosnad/rusty-esp-alarm/blob/1d3073a0cbd3b98af0f6a14bdf625732938f78e2/src/scheduler.rs\#L168}{scheduler.rs}
 \begin{minted}[linenos,firstnumber=168]{rust}
 fn send_alarm_state_change(
-    state: &AlarmState,
-    entity: &HAEntity,
-    client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
+	state: &AlarmState,
+	entity: &HAEntity,
+	client: &mut EspMqttClient<'_, ConnState<MessageImpl, EspError>>,
 ) -> anyhow::Result<()> {
-    let payload = match state {
-        AlarmState::Disarmed => "disarmed",
-        AlarmState::Arming(_) => "arming",
-        AlarmState::Armed(_) => "armed_away",
-        AlarmState::Pending(_) => "pending",
-        AlarmState::Triggered => "triggered",
-    };
-    client.publish(
-        &entity.state_topic,
-        QoS::AtLeastOnce,
-        true,
-        payload.as_bytes(),
-    )?;
-    Ok(())
+	let payload = match state {
+		AlarmState::Disarmed => "disarmed",
+		AlarmState::Arming(_) => "arming",
+		AlarmState::Armed(_) => "armed_away",
+		AlarmState::Pending(_) => "pending",
+		AlarmState::Triggered => "triggered",
+	};
+	client.publish(
+		&entity.state_topic,
+		QoS::AtLeastOnce,
+		true,
+		payload.as_bytes(),
+	)?;
+	Ok(())
 }
 
 fn handle_alarm_command(
-    payload: &str,
-    alarm_command_tx: &Sender<AlarmCommand>,
+	payload: &str,
+	alarm_command_tx: &Sender<AlarmCommand>,
 ) -> anyhow::Result<()> {
-    let command = match payload {
-        "ARM_AWAY" => AlarmCommand::Arm,
-        "ARM_CUSTOM_BYPASS" => AlarmCommand::ArmInstantly,
-        "DISARM" => AlarmCommand::Disarm,
-        "TRIGGER" => AlarmCommand::ManualTrigger,
-        "UNTRIGGER" => AlarmCommand::Untrigger,
-        _ => {
-            log::warn!("Unknown command: {}", payload);
-            return Ok(());
-        }
-    };
-    alarm_command_tx.send(command)?;
-    Ok(())
+	let command = match payload {
+		"ARM_AWAY" => AlarmCommand::Arm,
+		"ARM_CUSTOM_BYPASS" => AlarmCommand::ArmInstantly,
+		"DISARM" => AlarmCommand::Disarm,
+		"TRIGGER" => AlarmCommand::ManualTrigger,
+		"UNTRIGGER" => AlarmCommand::Untrigger,
+		_ => {
+			log::warn!("Unknown command: {}", payload);
+			return Ok(());
+		}
+	};
+	alarm_command_tx.send(command)?;
+	Ok(())
 }
 \end{minted}
 
