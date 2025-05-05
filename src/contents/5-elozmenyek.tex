@@ -527,7 +527,24 @@ az infravörös frekvenciatartományban érzékelhető. Ezt kihasználva jelenl�
 és mozgásérzékelés lehetséges egy hőérzékelő elem segítségével, ami a kapott intenzitást feszültségszintre kódolja.
 A mozgásérzékeléshez a PIR érzékelő szenzora
 elé helyezett prizma által kijelölt zónák közötti hősugárzás-különbségek
-mérésével érhető el. \cite{pir-history} A behatolásjelzés megbízhatóságának
+mérésével érhető el. \cite{pir-history}
+A szenzor működését \aref{diag:pir}. ábra és a detektálás módszerét \aref{diag:pir-det}. ábra szemlélteti.
+
+\begin{figure}[htbp!]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./images/pir.png}
+	\caption{A PIR belső működésének blokk diagramja \cite{pir-diag}}
+	\label{diag:pir}
+\end{figure}
+
+\begin{figure}[htbp!]
+	\centering
+	\includegraphics[width=0.5\textwidth]{./images/pir-det.jpg}
+	\caption{A PIR mozgásérzékelést meghatározó működése \cite{pir-diag}}
+	\label{diag:pir-det}
+\end{figure}
+
+A behatolásjelzés megbízhatóságának
 szempontjából érdemes több PIR érzékelőt elhelyezni egy megfigyelt területre.
 Alapesetben tegyük fel, hogy egy PIR mozgásérzékelő önmaga $P_{PIR}
 	= 0,5$ valószínűséggel észlel behatolót és arra jelez is. Ez egyelőre egy

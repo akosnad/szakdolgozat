@@ -536,6 +536,22 @@ használok az események feldolgozásához. Ugyanilyen adatszerkezetet használo
 az ellenkező irányban is -- a parancsok fogadására. Mindkét queue esetén a
 konkurrens hozzáférést egy \mintinline{rust}/Mutex<>/ biztosítja.
 
+Ezennel a firmware a feladatát teljeskörűleg teljesíti. A megvalósítás
+funkcionális blokkdiagramját lerajzoltam \aref{diag:firmware}. ábrán. Jól
+látható, hogy a \mintinline{rust}/scheduler/ szál csupán egy köztes pont a
+központi egység belső logikája és az MQTT kliens között. Ezt az indokolja, hogy
+ha a rendszer a későbbiekben bővítve lesz, lehetőség nyílik több csatornával
+integrálni a rendszer logikáját -- illetve egymást -- egy általánosított
+interfészen keresztül.
+
+\begin{figure}[htbp!]
+	\ttfamily
+	{\scriptsize \includesvg[width=\columnwidth]{images/firmware.drawio.svg} }
+	\rmfamily
+	\caption{A megvalósított firmware funkcionális blokkdiagramja}
+	\label{diag:firmware}
+\end{figure}
+
 \section{Tesztelés, validálás}
 \label{teszt}
 

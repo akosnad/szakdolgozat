@@ -10,17 +10,19 @@
 
 % Kötelező részek
 % Ha nem szeretnéd ezeket a részeket feltüntetni a tartalomjegyzékben, akkor egyszerűen töröld az \addcontentsline kezdetű sorokat.
-\includepdf{./images/temabejelento.pdf}
+\clearpage
 \addcontentsline{toc}{chapter}{Témabejelentő}
+\includepdf{./images/temabejelento.pdf}
 
 % Hogy kétoldalas nyomtatás esetéb a témabejelentő közvetlenül a címlap után lehessen
 % \ureslap
 
 % A kétoldalas témabejelentő miatt a nyilatkozat oldalszáma 3
 % \setcounter{page}{3}
-
+\clearpage
 \addcontentsline{toc}{chapter}{Nyilatkozat}
 \input{contents/1-nyilatkozat}
+\clearpage
 \addcontentsline{toc}{chapter}{Kivonat}
 %TC:endignore
 \input{contents/2-kivonat}
@@ -48,8 +50,9 @@
 %TC:ignore
 
 % Hivatkozásjegyzék/bibliográfia
+\clearpage
+\addcontentsline{toc}{chapter}{Irodalom}
 \printbibliography
-\addcontentsline{toc}{chapter}{Felhasznált irodalom}
 
 % Mellékletek - ha nincs mellékleted, töröld az alábbi részt
 \appendix

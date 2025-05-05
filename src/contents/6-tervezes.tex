@@ -314,6 +314,7 @@ annak okát és helyes használatát. Ezzel a hozzáállással a szoftverbiztons
 garanciáját a nyelvi elemekre és a fordítóra helyezem át ahol csak lehet,
 csökketve az emberi hibából fakadó helytelenségeket.
 
+% TODO: async rust + ábra az async runtime működéséről
 
 \subsection{MQTT protokoll}
 
@@ -335,13 +336,21 @@ architektúrai elemet, hogy a kliensek között legyen egyetlen szerver, elnevez
 szerint a ``broker''. A broker fogadja a kliensek csatlakozási, feliratkozási,
 üzenetküldési, leválasztási és egyéb kérelmeit. Nyilván tartja a klienseket,
 azok jogosultságait és a topic-on közzétett üzenetek továbbítását végzi.
-Az architektúra modelljét \aref{diag:mqtt}. ábrán rajzoltam le szemléltetés végett.
 Számos implementációja van mind kliens oldali és broker oldali szerepeknek.
 \cite{mqtt-vs-coap}
 
+Az architektúra modelljét \aref{diag:mqtt}. ábrán rajzoltam le szemléltetés
+végett. Az első lépésben a kliens feliratkozik a ``topic1'' üzenet kategóriára.
+A második lépésben egy másik kliens iratkozik fel egy másik kategóriára:
+``topic2''. 3. lépésben egy harmadik kliens küld üzenetet a ``topic1''
+kategórián, melyet fogad az első kliens. További lépésekben szemléltetem,
+hogy bármilyen kliens feliratkozhat bármilyen kategóriára, illetve bármilyen
+kategóriára küldhet üzenetet bármilyen kliens. Egy üzenetet akkor továbbít a
+broker, ha annak kategóriájára van feliratkozott kliens.
+
 \begin{figure}[htbp!]
 	{\footnotesize\includesvg[width=\textwidth]{images/mqtt.drawio.svg}}
-	\caption{Az MQTT protokoll architektúra-modellje}
+	\caption{Az MQTT protokoll architektúra-modell bemutatása 8 lépésben}
 	\label{diag:mqtt}
 \end{figure}
 
@@ -411,34 +420,34 @@ kapu vezérlőt, ahol az entitások a következők: a kapu két szárnyát egysz
 nyitó gomb, csak az egyik szárnyat nyitó gomb, és akár egy állapot visszajelző
 szenzor.
 
-Az entitásokat a felhasználó eléri a Home Assistant webes felületén (frontend),
-amiben azokra automatizmusokat is lehet létrehozni. Egy automatizmus három
-fázisból áll: indító események (trigger), feltételek (conditions), és
-műveletek (actions). A felhasználó megadja, hogy milyen események -- entitás
-állapotváltozások -- hatására induljon el a műveletek listája. A feltételek
-megszabják, hogy a kiváltott esemény mellett definiált megkötések keretében
-szabad-e futtatni a műveleteket. \cite{hass-automations} A dokumentáció a
-következő példa mondattal magyarázza a felépítést: \textsl{``Amikor Paulus
-	hazaér és a nap már lement, akkor kapcsolódjanak be a lámpák a nappaliban.''}
-\cite{hass-automations} A riasztórendszer-kezelőpanel típusú entitások
-élesítésére és hatástalanítására is van művelet. Ezzel a rendszerünk frontend
-oldalról is teljeskörűleg integrálható lesz. Szabadságot tudunk adni a
-végfelhasználónak, hogy a saját igényei szerint lehessen a rendszert működtetni
--- automatizált módon is. Ha a mozgásérzékelő típusú bináris érzékelőket a Home
-Assistant számára elérhetőve tesszük, nem csak a biztonságtechnikai szerepet
-tudná betölteni a rendszer, hanem az otthonautomatizáció szerepét is bővítené.
-Például, a következő két automatizmust lehetne megvalósítani egy mozgásérzékelő
-entitás jelenlétével: Amikor mozgás van a szobában és a rendszer hatástalanítva
-van és a nap már lement, akkor kapcsolódjon fel a szobában lévő lámpa. Illetve
-ha nincs mozgás legalább 10 percen át, akkor kapcsolódjon le a lámpa.
-
-Ezzel a Home Assistant belső architektúráját magas szinten kielemeztük.
-Szemléltetés céljával lerajzoltam a modellt \aref{diag:hass-arch}. ábrán.
+Az entitásokat a felhasználó eléri a Home Assistant webes felületén
+(frontend). \Aref{diag:hass-demo}. ábrán látható egy példa a frontend
+kinézetére. A felületen a felhasználó az entitások vezérlésén kívül azokra
+automatizmusokat is tud létrehozni. Egy automatizmus három fázisból áll:
+indító események (trigger), feltételek (conditions), és műveletek (actions).
+A felhasználó megadja, hogy milyen események -- entitás állapotváltozások
+-- hatására induljon el a műveletek listája. A feltételek megszabják, hogy a
+kiváltott esemény mellett definiált megkötések keretében szabad-e futtatni a
+műveleteket. \cite{hass-automations} A dokumentáció a következő példa mondattal
+magyarázza a felépítést: \textsl{``Amikor Paulus 	hazaér és a nap már lement,
+	akkor kapcsolódjanak be a lámpák a nappaliban.''} \cite{hass-automations} A
+riasztórendszer-kezelőpanel típusú entitások élesítésére és hatástalanítására is
+van művelet. Ezzel a rendszerünk frontend oldalról is teljeskörűleg integrálható
+lesz. Szabadságot tudunk adni a végfelhasználónak, hogy a saját igényei szerint
+lehessen a rendszert működtetni -- automatizált módon is. Ha a mozgásérzékelő
+típusú bináris érzékelőket a Home Assistant számára elérhetőve tesszük,
+nem csak a biztonságtechnikai szerepet tudná betölteni a rendszer, hanem az
+otthonautomatizáció szerepét is bővítené. Például, a következő két automatizmust
+lehetne megvalósítani egy mozgásérzékelő entitás jelenlétével: Amikor mozgás
+van a szobában és a rendszer hatástalanítva van és a nap már lement, akkor
+kapcsolódjon fel a szobában lévő lámpa. Illetve ha nincs mozgás legalább 10
+percen át, akkor kapcsolódjon le a lámpa.
 
 \begin{figure}[htbp!]
-	{\footnotesize\includesvg[width=\textwidth]{images/hass.drawio.svg}}
-	\caption{A Home Assistant architektúra-modellje \cite{hass-diagram}}
-	\label{diag:hass-arch}
+	\centering
+	\includegraphics[width=\textwidth]{images/hass-demo.png}
+	\caption{A Home Assistant frontend felülete - gyártói demo \cite{hass-demo}}
+	\label{diag:hass-demo}
 \end{figure}
 
 Az MQTT egy első osztályú integráció a Home Assistantban. Az MQTT minden QoS
@@ -467,8 +476,13 @@ felhasználó Home Assistant felületén. Ez elméletben kényelmesebb, mint pé
 a WiFi konfigurációja. Ennek realitását szintén a gyakorlatban fogjuk tudni
 megállapítani.
 
-\subsection{Összesítés}
+Ezzel a Home Assistant belső architektúráját magas szinten kielemeztük.
+Szemléltetés céljával lerajzoltam a modellt \aref{diag:hass-arch}. ábrán.
 
-
+\begin{figure}[htbp!]
+	{\footnotesize\includesvg[width=\textwidth]{images/hass.drawio.svg}}
+	\caption{A Home Assistant architektúra-modellje \cite{hass-diagram}}
+	\label{diag:hass-arch}
+\end{figure}
 
 \clearpage % Ez azért kell, hogy nehogy képek átcsússzanak a következő fejezethez
