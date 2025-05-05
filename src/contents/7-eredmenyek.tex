@@ -532,9 +532,10 @@ küldött/fogadott adatok közötti egyértelmű átjárhatóságot. Amikor az
 állapotgép generál egy \mintinline{rust}/AlarmEvent/ eseményt, azt egy
 \mintinline{rust}/VecDeque<AlarmEvent>/ típusú objektumba helyezi, melyhez az
 MQTT kezelő szál is hozzáfér. Ez egy double-ended queue, amit egy sima FIFO-ként
-használok az események feldolgozásához. Ugyanilyen adatszerkezetet használok
-az ellenkező irányban is -- a parancsok fogadására. Mindkét queue esetén a
-konkurrens hozzáférést egy \mintinline{rust}/Mutex<>/ biztosítja.
+használok az események feldolgozásához. \cite{rust-vecdeque} Ugyanilyen
+adatszerkezetet használok az ellenkező irányban is -- a parancsok fogadására.
+Mindkét queue esetén a konkurrens hozzáférést egy \mintinline{rust}/Mutex<>/
+biztosítja. \cite{rust-mutex} \cite{rust-raii}
 
 Ezennel a firmware a feladatát teljeskörűleg teljesíti. A megvalósítás
 funkcionális blokkdiagramját lerajzoltam \aref{diag:firmware}. ábrán. Jól
